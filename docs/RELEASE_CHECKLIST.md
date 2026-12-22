@@ -16,6 +16,9 @@
 - [ ] **ProGuard / R8**:
     - Verify `isMinifyEnabled = true` is active for release builds.
     - Run a full manual test on the release APK to ensure no Room or serialization issues due to obfuscation.
+- [ ] **Database & Migrations**:
+    - Verify `DatabaseSafetyTest` passes (no `fallbackToDestructiveMigration`, `exportSchema = true`, locked schema hashes intact, complete migration chain).
+    - If `@Database(version = ...)` increased, commit the newly exported JSON in `app/schemas/` and run `AppDatabaseMigrationTest`.
 
 ## 🎨 Assets & Identity
 

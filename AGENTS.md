@@ -13,3 +13,8 @@
 
 ## Releases
 - Seguir [docs/RELEASE_GUIDE.md](docs/RELEASE_GUIDE.md): rodar `app:testDebugUnitTest`, atualizar `versionCode` (+1) e `versionName` em `app/build.gradle.kts`, validar `clean :app:bundleRelease` **antes** de commitar/tagear (`Release v<versionName> (<versionCode>)`), enviar com `git push origin main --follow-tags` e publicar via `gh release create v<versionName> --generate-notes`.
+
+## Persistência e Migrações Room
+- **Proibido migração destrutiva:** Nunca adicionar `fallbackToDestructiveMigration` (nem variantes) ao `AppDatabase`.
+- **Schema versionado:** Manter sempre `exportSchema = true` em `AppDatabase` e commitar os arquivos JSON exportados em `app/schemas/`.
+- **Evolução segura:** Nunca alterar uma `@Entity` já publicada sem incrementar `@Database(version = ...)`, implementar uma `Migration` não-destrutiva em `AppDatabaseMigrations`, atualizar os hashes/verificações em `DatabaseSafetyTest` e cobrir a nova versão em `AppDatabaseMigrationTest`.
