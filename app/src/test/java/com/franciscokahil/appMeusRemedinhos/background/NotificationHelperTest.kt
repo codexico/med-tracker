@@ -7,10 +7,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import com.franciscokahil.appMeusRemedinhos.data.local.Medication
 import io.mockk.*
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -159,6 +162,26 @@ class NotificationHelperTest {
         )
 
         verify { mockNotificationManager.notify(notificationId, any()) }
+    }
+
+    @Test
+    fun `isLowStock returns true when stock is below or equal to positive threshold`() {
+        val belowThreshold = Medication(id = "med-a", name = "Med A", currentStock = 2f, lowStockThreshold = 5f)
+        val equalThreshold = Medication(id = "med-b", name = "Med B", currentStock = 5f, lowStockThreshold = 5f)
+
+        assertTrue(NotificationHelper.isLowStock(belowThreshold))
+        assertTrue(NotificationHelper.isLowStock(equalThreshold))
+    }
+
+    @Test
+    fun `isLowStock returns false when stock is above threshold or alert disabled`() {
+        val aboveThreshold = Medication(id = "med-a", name = "Med A", currentStock = 6f, lowStockThreshold = 5f)
+        val disabledZero = Medication(id = "med-b", name = "Med B", currentStock = 0f, lowStockThreshold = 0f)
+        val disabledNegative = Medication(id = "med-c", name = "Med C", currentStock = 0f, lowStockThreshold = -1f)
+
+        assertFalse(NotificationHelper.isLowStock(aboveThreshold))
+        assertFalse(NotificationHelper.isLowStock(disabledZero))
+        assertFalse(NotificationHelper.isLowStock(disabledNegative))
     }
 }
 

@@ -8,6 +8,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -19,12 +20,13 @@ class InventoryTests {
     private lateinit var medicationRepository: MedicationRepository
     private val medicationDao = mockk<MedicationDao>(relaxed = true)
     private val doseHistoryDao = mockk<DoseHistoryDao>(relaxed = true)
+    private val notificationHelper = mockk<NotificationHelper>(relaxed = true)
     private val eventRepository = mockk<EventRepository>(relaxed = true)
 
     @Before
     fun setup() {
         val context = mockk<android.content.Context>(relaxed = true)
-        medicationRepository = MedicationRepositoryImpl(context, medicationDao, doseHistoryDao)
+        medicationRepository = MedicationRepositoryImpl(context, medicationDao, doseHistoryDao, notificationHelper)
     }
 
     @Test
@@ -59,8 +61,7 @@ class InventoryTests {
         every { mockMedRepo.allHistory } returns flowOf(emptyList())
         every { mockEventRepo.allEvents } returns flowOf(listOf(event1, event2))
 
-        val notificationHelper = mockk<NotificationHelper>(relaxed = true)
-        val viewModel = InventoryViewModel(mockMedRepo, mockEventRepo, notificationHelper)
+        val viewModel = InventoryViewModel(mockMedRepo, mockEventRepo)
         
         viewModel.medications.test {
             // Wait for non-empty item
@@ -240,5 +241,123 @@ class InventoryTests {
         // Stock should be updated: 10 + 1.5 = 11.5
         coVerify { medicationDao.updateStock(medId, 11.5f) }
         coVerify { doseHistoryDao.deleteDosesForEventToday(eventId, startOfDay) }
+    }
+
+    @Test
+    fun `updateMedication cancels only target notification when replenished above threshold`() = runTest {
+        val medA = Medication(id = "med-a", name = "Med A", currentStock = 10f, lowStockThreshold = 5f)
+
+        medicationRepository.updateMedication(medA)
+
+        coVerify(exactly = 1) { medicationDao.updateMedication(medA) }
+        verify(exactly = 1) { notificationHelper.cancelStockNotification("med-a") }
+        verify(exactly = 0) { notificationHelper.cancelStockNotification("med-b") }
+    }
+
+    @Test
+    fun `updateMedication cancels target notification when alert threshold is disabled`() = runTest {
+        val med = Medication(id = "med-a", name = "Med A", currentStock = 1f, lowStockThreshold = 0f)
+
+        medicationRepository.updateMedication(med)
+
+        coVerify(exactly = 1) { medicationDao.updateMedication(med) }
+        verify(exactly = 1) { notificationHelper.cancelStockNotification("med-a") }
+    }
+
+    @Test
+    fun `updateMedication keeps notification when medication remains in low stock`() = runTest {
+        val medLow = Medication(id = "med-a", name = "Med A Renamed", currentStock = 3f, lowStockThreshold = 5f)
+        val medAtThreshold = Medication(id = "med-b", name = "Med B", currentStock = 5f, lowStockThreshold = 5f)
+
+        medicationRepository.updateMedication(medLow)
+        medicationRepository.updateMedication(medAtThreshold)
+
+        verify(exactly = 0) { notificationHelper.cancelStockNotification(any()) }
+    }
+
+    @Test
+    fun `deleteMedication cancels target notification even when still in low stock`() = runTest {
+        val med = Medication(id = "med-c", name = "Med C", currentStock = 0f, lowStockThreshold = 5f)
+
+        medicationRepository.deleteMedication(med)
+
+        coVerify(exactly = 1) { medicationDao.deleteMedication(med) }
+        verify(exactly = 1) { notificationHelper.cancelStockNotification("med-c") }
+    }
+
+    @Test
+    fun `unmarkAsTaken cancels target notification when restored stock rises above threshold`() = runTest {
+        val eventId = "event1"
+        val medId = "med-a"
+        val startOfDay = 1000L
+        val doses = listOf(
+            DoseHistoryEntity(1, eventId, medId, startOfDay + 100, 2f, "TAKEN")
+        )
+
+        coEvery { doseHistoryDao.getDosesForEventTodaySync(eventId, startOfDay) } returns doses
+        coEvery { medicationDao.getMedicationById(medId) } returns Medication(
+            id = medId,
+            name = "Med A",
+            currentStock = 4f,
+            lowStockThreshold = 5f,
+        )
+
+        medicationRepository.unmarkAsTaken(eventId, startOfDay)
+
+        coVerify(exactly = 1) { medicationDao.updateStock(medId, 6f) }
+        verify(exactly = 1) { notificationHelper.cancelStockNotification("med-a") }
+        verify(exactly = 0) { notificationHelper.cancelStockNotification("med-b") }
+    }
+
+    @Test
+    fun `unmarkAsTaken keeps notification when restored stock remains at or below threshold`() = runTest {
+        val eventId = "event1"
+        val medId = "med-a"
+        val startOfDay = 1000L
+        val doses = listOf(
+            DoseHistoryEntity(1, eventId, medId, startOfDay + 100, 1f, "TAKEN")
+        )
+
+        coEvery { doseHistoryDao.getDosesForEventTodaySync(eventId, startOfDay) } returns doses
+        coEvery { medicationDao.getMedicationById(medId) } returns Medication(
+            id = medId,
+            name = "Med A",
+            currentStock = 4f,
+            lowStockThreshold = 5f,
+        )
+
+        medicationRepository.unmarkAsTaken(eventId, startOfDay)
+
+        coVerify(exactly = 1) { medicationDao.updateStock(medId, 5f) }
+        verify(exactly = 0) { notificationHelper.cancelStockNotification(any()) }
+    }
+
+    @Test
+    fun `insertMedication merge keeps notification when still low and cancels when replenished`() = runTest {
+        val existingLow = Medication(
+            id = "med-low",
+            name = "Aspirina",
+            currentStock = 2f,
+            lowStockThreshold = 5f,
+        )
+        val stillLowIncoming = Medication(
+            id = "new-1",
+            name = "Aspirina",
+            currentStock = 0f,
+            lowStockThreshold = 0f,
+        )
+        coEvery { medicationDao.getMedicationByName("Aspirina") } returns existingLow
+
+        medicationRepository.insertMedication(stillLowIncoming)
+        verify(exactly = 0) { notificationHelper.cancelStockNotification("med-low") }
+
+        val replenishedIncoming = Medication(
+            id = "new-2",
+            name = "Aspirina",
+            currentStock = 10f,
+            lowStockThreshold = 5f,
+        )
+        medicationRepository.insertMedication(replenishedIncoming)
+        verify(exactly = 1) { notificationHelper.cancelStockNotification("med-low") }
     }
 }
