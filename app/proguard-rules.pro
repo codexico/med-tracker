@@ -18,6 +18,9 @@
 -keep class androidx.compose.ui.platform.AndroidComposeView { *; }
 -keep class androidx.compose.ui.platform.AbstractComposeView { *; }
 
-# Keep your entities
--keep class com.franciscokahil.appMeusRemedinhos.data.local.EventEntity { *; }
--keep class com.franciscokahil.appMeusRemedinhos.data.local.MedicationTypeConverter { *; }
+# Keep Room entities, converters, and enums in data.local
+-keep class com.franciscokahil.appMeusRemedinhos.data.local.** { *; }
+-keepclassmembers enum com.franciscokahil.appMeusRemedinhos.data.local.EventType {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}

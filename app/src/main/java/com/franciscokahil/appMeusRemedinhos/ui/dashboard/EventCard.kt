@@ -675,22 +675,22 @@ fun EventCard(
                                         } else {
                                             val finalUnit = if (newMedUnit == otherUnitLabel) customUnit.trim() else newMedUnit
                                         
-                                        localMedications = localMedications.toMutableList().apply { 
-                                            val newMed = if (selectedMedicationId != null) {
-                                                Medication(
-                                                    id = selectedMedicationId!!,
-                                                    name = newMedName.trim(),
-                                                    dosageValue = newMedQuantity.trim(),
-                                                    dosageUnit = finalUnit,
-                                                )
-                                            } else {
-                                                Medication(
-                                                    name = newMedName.trim(), 
-                                                    dosageValue = newMedQuantity.trim(), 
-                                                    dosageUnit = finalUnit,
-                                                )
-                                            }
-                                            add(newMed) 
+                                        localMedications = localMedications.toMutableList().apply {
+                                            val trimmedName = newMedName.trim()
+                                            val existingMed = selectedMedicationId?.let { id ->
+                                                allMedications.find { it.id == id }
+                                            } ?: allMedications.find { it.name.equals(trimmedName, ignoreCase = true) }
+                                            val newMed = existingMed?.copy(
+                                                name = trimmedName,
+                                                dosageValue = newMedQuantity.trim(),
+                                                dosageUnit = finalUnit,
+                                            ) ?: Medication(
+                                                id = selectedMedicationId ?: UUID.randomUUID().toString(),
+                                                name = trimmedName,
+                                                dosageValue = newMedQuantity.trim(),
+                                                dosageUnit = finalUnit,
+                                            )
+                                            add(newMed)
                                         }
                                         newMedName = ""
                                         newMedQuantity = ""
@@ -783,13 +783,22 @@ fun EventCard(
                                     } else {
                                         val finalMeds = if (newMedName.isNotBlank()) {
                                             val finalUnit = if (newMedUnit == otherUnitLabel) customUnit.trim() else newMedUnit
-                                            val currentMed = Medication(
-                                                id = selectedMedicationId ?: (if (editingMedicationIndex != null) localMedications[editingMedicationIndex!!].id else UUID.randomUUID().toString()),
-                                                name = newMedName.trim(), 
-                                                dosageValue = newMedQuantity.trim(), 
+                                            val trimmedName = newMedName.trim()
+                                            val existingMed = editingMedicationIndex?.let { localMedications[it] }
+                                                ?: selectedMedicationId?.let { id -> allMedications.find { it.id == id } }
+                                                ?: allMedications.find { it.name.equals(trimmedName, ignoreCase = true) }
+                                            val currentMed = existingMed?.copy(
+                                                id = selectedMedicationId ?: existingMed.id,
+                                                name = trimmedName,
+                                                dosageValue = newMedQuantity.trim(),
+                                                dosageUnit = finalUnit,
+                                            ) ?: Medication(
+                                                id = selectedMedicationId ?: UUID.randomUUID().toString(),
+                                                name = trimmedName,
+                                                dosageValue = newMedQuantity.trim(),
                                                 dosageUnit = finalUnit,
                                             )
-                                            localMedications.toMutableList().apply { 
+                                            localMedications.toMutableList().apply {
                                                 if (editingMedicationIndex != null) set(editingMedicationIndex!!, currentMed)
                                                 else add(currentMed)
                                             }
@@ -854,14 +863,23 @@ fun EventCard(
                                     } else {
                                         val finalMeds = if (newMedName.isNotBlank()) {
                                             val finalUnit = if (newMedUnit == otherUnitLabel) customUnit.trim() else newMedUnit
-                                            
-                                            val currentMed = Medication(
-                                                name = newMedName.trim(), 
-                                                dosageValue = newMedQuantity.trim(), 
+                                            val trimmedName = newMedName.trim()
+                                            val existingMed = editingMedicationIndex?.let { localMedications[it] }
+                                                ?: selectedMedicationId?.let { id -> allMedications.find { it.id == id } }
+                                                ?: allMedications.find { it.name.equals(trimmedName, ignoreCase = true) }
+                                            val currentMed = existingMed?.copy(
+                                                id = selectedMedicationId ?: existingMed.id,
+                                                name = trimmedName,
+                                                dosageValue = newMedQuantity.trim(),
+                                                dosageUnit = finalUnit,
+                                            ) ?: Medication(
+                                                id = selectedMedicationId ?: UUID.randomUUID().toString(),
+                                                name = trimmedName,
+                                                dosageValue = newMedQuantity.trim(),
                                                 dosageUnit = finalUnit,
                                             )
-                                            
-                                            localMedications.toMutableList().apply { 
+
+                                            localMedications.toMutableList().apply {
                                                 if (editingMedicationIndex != null) {
                                                     set(editingMedicationIndex!!, currentMed)
                                                 } else {

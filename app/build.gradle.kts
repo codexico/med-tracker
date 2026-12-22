@@ -70,6 +70,13 @@ android {
     }
     buildToolsVersion = "37.0.0"
     ndkVersion = "27.1.12297006"
+    sourceSets {
+        getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 // Disable symbol stripping to resolve missing llvm-strip in the environment
@@ -111,6 +118,7 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.rules)
+    androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.mockk.android)
     androidTestImplementation(libs.kotlinxCoroutinesAndroid)
     androidTestImplementation(libs.kotlinxCoroutinesTest)

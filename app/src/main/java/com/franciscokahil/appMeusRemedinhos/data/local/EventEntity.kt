@@ -21,7 +21,8 @@ class EventTypeConverter {
     fun fromEventType(type: EventType): String = type.name
 
     @TypeConverter
-    fun toEventType(value: String): EventType = EventType.valueOf(value)
+    fun toEventType(value: String): EventType =
+        runCatching { EventType.valueOf(value) }.getOrDefault(EventType.OTHER)
 }
 
 @Entity(tableName = "events")

@@ -14,7 +14,7 @@ import androidx.room.TypeConverters
         DoseHistoryEntity::class,
     ],
     version = 6,
-    exportSchema = false
+    exportSchema = true
 )
 @TypeConverters(EventTypeConverter::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -34,7 +34,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "med_tracker_database"
                 )
-                .fallbackToDestructiveMigration(dropAllTables = true)
+                .addMigrations(*AppDatabaseMigrations.ALL_MIGRATIONS)
                 .build()
                 INSTANCE = instance
                 instance

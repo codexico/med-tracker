@@ -14,7 +14,7 @@ interface MedicationDao {
     @Query("SELECT * FROM medications WHERE LOWER(name) = LOWER(:name) LIMIT 1")
     suspend fun getMedicationByName(name: String): Medication?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertMedication(medication: Medication)
 
     @Update

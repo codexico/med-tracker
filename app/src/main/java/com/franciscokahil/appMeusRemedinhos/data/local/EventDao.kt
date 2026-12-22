@@ -13,7 +13,7 @@ interface EventDao {
     @Query("SELECT * FROM events ORDER BY time ASC")
     suspend fun getAllEventsWithMedicationsSnapshot(): List<EventWithMedications>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertEvent(event: EventEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

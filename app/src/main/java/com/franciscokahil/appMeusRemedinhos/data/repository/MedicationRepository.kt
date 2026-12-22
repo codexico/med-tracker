@@ -49,10 +49,18 @@ class MedicationRepositoryImpl(
     override suspend fun insertMedication(medication: Medication): String {
         return mutex.withLock {
             val existing = medicationDao.getMedicationByName(medication.name)
+                ?: medicationDao.getMedicationById(medication.id)
             if (existing != null) {
-                // If it exists, we update the existing one with any new info but keep its ID
-                // This ensures we link to the same entity
-                medicationDao.updateMedication(medication.copy(id = existing.id))
+                // Reuse existing ID and preserve tracked stock/threshold when callers
+                // (such as EventCard) pass default zero values.
+                val merged = existing.copy(
+                    name = medication.name,
+                    dosageValue = medication.dosageValue.ifEmpty { existing.dosageValue },
+                    dosageUnit = medication.dosageUnit.ifEmpty { existing.dosageUnit },
+                    currentStock = if (medication.currentStock > 0f) medication.currentStock else existing.currentStock,
+                    lowStockThreshold = if (medication.lowStockThreshold > 0f) medication.lowStockThreshold else existing.lowStockThreshold,
+                )
+                medicationDao.updateMedication(merged)
                 existing.id
             } else {
                 medicationDao.insertMedication(medication)
