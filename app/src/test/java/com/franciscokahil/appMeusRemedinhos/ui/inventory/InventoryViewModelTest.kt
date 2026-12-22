@@ -1,6 +1,5 @@
 package com.franciscokahil.appMeusRemedinhos.ui.inventory
 
-import com.franciscokahil.appMeusRemedinhos.background.NotificationHelper
 import com.franciscokahil.appMeusRemedinhos.data.local.EventEntity
 import com.franciscokahil.appMeusRemedinhos.data.local.EventType
 import com.franciscokahil.appMeusRemedinhos.data.local.EventMedicationEntity
@@ -32,7 +31,6 @@ class InventoryViewModelTest {
 
     private val medicationRepository = mockk<MedicationRepository>()
     private val eventRepository = mockk<EventRepository>()
-    private val notificationHelper = mockk<NotificationHelper>(relaxed = true)
     private val testDispatcher = StandardTestDispatcher()
 
     @Before
@@ -58,7 +56,7 @@ class InventoryViewModelTest {
         every { medicationRepository.allMedications } returns MutableStateFlow(listOf(medication))
         every { eventRepository.allEvents } returns MutableStateFlow(listOf(eventWithMedications))
 
-        val viewModel = InventoryViewModel(medicationRepository, eventRepository, notificationHelper)
+        val viewModel = InventoryViewModel(medicationRepository, eventRepository)
         
         val result = viewModel.medications.first { it.isNotEmpty() }
         
@@ -74,7 +72,7 @@ class InventoryViewModelTest {
         every { medicationRepository.allMedications } returns MutableStateFlow(listOf(medication))
         every { eventRepository.allEvents } returns MutableStateFlow(emptyList())
 
-        val viewModel = InventoryViewModel(medicationRepository, eventRepository, notificationHelper)
+        val viewModel = InventoryViewModel(medicationRepository, eventRepository)
         
         val result = viewModel.medications.first { it.isNotEmpty() }
         
@@ -84,35 +82,34 @@ class InventoryViewModelTest {
     }
 
     @Test
-    fun `updateMedication cancels only that medication's stock notification`() = runTest {
+    fun `updateMedication delegates to repository`() = runTest {
         val medicationA = Medication(id = "med-a", name = "Med A", currentStock = 10f)
 
         every { medicationRepository.allMedications } returns MutableStateFlow(emptyList())
         every { eventRepository.allEvents } returns MutableStateFlow(emptyList())
         coEvery { medicationRepository.updateMedication(any()) } returns Unit
 
-        val viewModel = InventoryViewModel(medicationRepository, eventRepository, notificationHelper)
+        val viewModel = InventoryViewModel(medicationRepository, eventRepository)
 
         viewModel.updateMedication(medicationA)
         testDispatcher.scheduler.advanceUntilIdle()
 
-        coVerify(exactly = 1) { notificationHelper.cancelStockNotification("med-a") }
-        coVerify(exactly = 0) { notificationHelper.cancelStockNotification("med-b") }
+        coVerify(exactly = 1) { medicationRepository.updateMedication(medicationA) }
     }
 
     @Test
-    fun `deleteMedication cancels that medication's stock notification`() = runTest {
+    fun `deleteMedication delegates to repository`() = runTest {
         val medication = Medication(id = "med-c", name = "Med C", currentStock = 0f)
 
         every { medicationRepository.allMedications } returns MutableStateFlow(emptyList())
         every { eventRepository.allEvents } returns MutableStateFlow(emptyList())
         coEvery { medicationRepository.deleteMedication(any()) } returns Unit
 
-        val viewModel = InventoryViewModel(medicationRepository, eventRepository, notificationHelper)
+        val viewModel = InventoryViewModel(medicationRepository, eventRepository)
 
         viewModel.deleteMedication(medication)
         testDispatcher.scheduler.advanceUntilIdle()
 
-        coVerify(exactly = 1) { notificationHelper.cancelStockNotification("med-c") }
+        coVerify(exactly = 1) { medicationRepository.deleteMedication(medication) }
     }
 }
