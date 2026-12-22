@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Translucent measuring cup body -->
+    <path
+        android:fillColor="#E8F4F1"
+        android:pathData="M5.5,5H18.5L16.9,19A1.6,1.6 0 0,1 15.3,20.4H8.7A1.6,1.6 0 0,1 7.1,19L5.5,5Z" />
+    <!-- Soft teal liquid -->
+    <path
+        android:fillColor="#79C2B4"
+        android:pathData="M6.4,11.8Q12,10.6 17.6,11.8L16.9,19A1.6,1.6 0 0,1 15.3,20.4H8.7A1.6,1.6 0 0,1 7.1,19L6.4,11.8Z" />
+    <!-- Subtle liquid highlight -->
+    <path
+        android:fillColor="#A7DAD0"
+        android:pathData="M7.3,12.2Q12,11.3 16.7,12.2Q12,13.1 7.3,12.2Z" />
+    <!-- Cup rim -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4.6,5H19.4"
+        android:strokeWidth="1.5"
+        android:strokeColor="#46766D"
+        android:strokeLineCap="round" />
+    <!-- Cup outer contour -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M5.5,5L7.1,19A1.6,1.6 0 0,0 8.7,20.4H15.3A1.6,1.6 0 0,0 16.9,19L18.5,5"
+        android:strokeWidth="1.4"
+        android:strokeColor="#46766D"
+        android:strokeLineJoin="round" />
+    <!-- Graduation marks -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M13.2,8.8H16.2M13.6,12.2H15.9M12.9,15.6H15.5"
+        android:strokeWidth="1.2"
+        android:strokeColor="#3A635B"
+        android:strokeLineCap="round" />
+</vector>

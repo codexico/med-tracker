@@ -21,21 +21,13 @@ data class MedicationWithDosage(
     )
     val medication: Medication
 ) {
-    val displayName: String
-        get() {
-            if (crossRef.dosageValue.isEmpty()) return medication.name
-            
-            // Extract emoji from predefined units if possible
-            val unitDisplay = if (crossRef.dosageUnit.isNotEmpty() && (crossRef.dosageUnit[0].isSurrogate() || (crossRef.dosageUnit[0].code > 127))) {
-                crossRef.dosageUnit.split(" ").firstOrNull() ?: crossRef.dosageUnit
-            } else {
-                crossRef.dosageUnit
-            }
+    val resolvedUnit: MedicationUnit?
+        get() = MedicationUnit.fromStoredValue(crossRef.dosageUnit)
 
-            return if (unitDisplay.isEmpty()) {
-                "${crossRef.dosageValue} ${medication.name}"
-            } else {
-                "${crossRef.dosageValue} $unitDisplay ${medication.name}"
-            }
-        }
+    val displayName: String
+        get() = MedicationUnit.formatDisplayName(
+            name = medication.name,
+            dosageValue = crossRef.dosageValue,
+            dosageUnit = crossRef.dosageUnit,
+        )
 }

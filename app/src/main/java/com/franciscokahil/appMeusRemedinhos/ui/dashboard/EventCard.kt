@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AssistChip
@@ -84,9 +85,36 @@ import com.franciscokahil.appMeusRemedinhos.data.local.MedicationUnit
 import com.franciscokahil.appMeusRemedinhos.data.local.MedicationWithDosage
 import com.franciscokahil.appMeusRemedinhos.ui.components.CombinedPreviews
 import com.franciscokahil.appMeusRemedinhos.ui.components.M3TimePickerDialog
+import com.franciscokahil.appMeusRemedinhos.ui.components.MedicationDosageLabel
+import com.franciscokahil.appMeusRemedinhos.ui.components.MedicationUnitIcon
+import com.franciscokahil.appMeusRemedinhos.ui.components.MedicationUnitPlaceholder
 import com.franciscokahil.appMeusRemedinhos.ui.theme.MeusRemedinhosTheme
 import java.util.Locale
 import java.util.UUID
+
+private sealed interface UnitSelection {
+    data object None : UnitSelection
+    data class Predefined(val unit: MedicationUnit) : UnitSelection
+    data object Custom : UnitSelection
+}
+
+private fun restoreUnitSelection(storedUnit: String): Pair<UnitSelection, String> {
+    val trimmed = storedUnit.trim()
+    if (trimmed.isEmpty()) return UnitSelection.None to ""
+    val resolved = MedicationUnit.fromStoredValue(trimmed)
+    return if (resolved != null) {
+        UnitSelection.Predefined(resolved) to ""
+    } else {
+        UnitSelection.Custom to trimmed
+    }
+}
+
+private fun resolveDosageUnitToStore(selection: UnitSelection, customUnit: String): String =
+    when (selection) {
+        UnitSelection.None -> ""
+        is UnitSelection.Predefined -> selection.unit.storageId
+        UnitSelection.Custom -> customUnit.trim()
+    }
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -124,7 +152,7 @@ fun EventCard(
     // New medication input state
     var newMedName by remember(isExpanded) { mutableStateOf("") }
     var newMedQuantity by remember(isExpanded) { mutableStateOf("") }
-    var newMedUnit by remember(isExpanded) { mutableStateOf("") }
+    var selectedUnit by remember(isExpanded) { mutableStateOf<UnitSelection>(UnitSelection.None) }
     var customUnit by remember(isExpanded) { mutableStateOf("") }
     var unitExpanded by remember { mutableStateOf(value = false) }
     var medNameError by remember { mutableStateOf(value = false) }
@@ -135,11 +163,6 @@ fun EventCard(
     var editingMedicationIndex by remember(isExpanded) { mutableStateOf<Int?>(null) }
     
     var titleError by remember { mutableStateOf(false) }
-    
-    val otherUnitLabel = stringResource(R.string.unit_other)
-    val units = MedicationUnit.DEFAULT_UNITS.map { 
-        "${it.emoji} ${stringResource(it.labelRes)}" 
-    } + otherUnitLabel
 
     val timeParts = editTime.split(":")
     val initialHour = timeParts.getOrNull(0)?.toIntOrNull() ?: 12
@@ -202,7 +225,7 @@ fun EventCard(
                             editingMedicationIndex = null
                             newMedName = ""
                             newMedQuantity = ""
-                            newMedUnit = ""
+                            selectedUnit = UnitSelection.None
                             customUnit = ""
                         }
                     },
@@ -334,11 +357,12 @@ fun EventCard(
                                     AssistChip(
                                         onClick = { },
                                         label = {
-                                            Text(
-                                                text = medWithDosage.displayName,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
+                                            MedicationDosageLabel(
+                                                name = medWithDosage.medication.name,
+                                                dosageValue = medWithDosage.crossRef.dosageValue,
+                                                dosageUnit = medWithDosage.crossRef.dosageUnit,
+                                                textStyle = MaterialTheme.typography.labelSmall,
+                                                iconSize = 14.dp,
                                             )
                                         },
                                         colors = AssistChipDefaults.assistChipColors(
@@ -479,21 +503,20 @@ fun EventCard(
                                     newMedName = med.name
                                     newMedQuantity = med.dosageValue
                                     
-                                    // Robust unit detection
-                                    val matchedUnit = units.find { it == med.dosageUnit }
-                                    if (matchedUnit != null) {
-                                        newMedUnit = matchedUnit
-                                        customUnit = ""
-                                    } else if (med.dosageUnit.isNotEmpty()) {
-                                        newMedUnit = otherUnitLabel
-                                        customUnit = med.dosageUnit
-                                    } else {
-                                        newMedUnit = ""
-                                        customUnit = ""
-                                    }
+                                    // Robust unit detection (ID-based + legacy fallback)
+                                    val (restoredSelection, restoredCustom) = restoreUnitSelection(med.dosageUnit)
+                                    selectedUnit = restoredSelection
+                                    customUnit = restoredCustom
                                     medNameError = false
                                 },
-                                label = { Text(text = med.displayName) },
+                                label = {
+                                    MedicationDosageLabel(
+                                        name = med.name,
+                                        dosageValue = med.dosageValue,
+                                        dosageUnit = med.dosageUnit,
+                                        iconSize = 16.dp,
+                                    )
+                                },
                                 colors = InputChipDefaults.inputChipColors(
                                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                                     labelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -571,8 +594,9 @@ fun EventCard(
                                                     selectedMedicationId = selectionOption.id
                                                     newMedName = selectionOption.name
                                                     newMedQuantity = selectionOption.dosageValue
-                                                    newMedUnit = if (selectionOption.dosageUnit in units) selectionOption.dosageUnit else if (selectionOption.dosageUnit.isNotEmpty()) otherUnitLabel else ""
-                                                    customUnit = if (selectionOption.dosageUnit in units) "" else selectionOption.dosageUnit
+                                                    val (restoredSelection, restoredCustom) = restoreUnitSelection(selectionOption.dosageUnit)
+                                                    selectedUnit = restoredSelection
+                                                    customUnit = restoredCustom
                                                     medNameExpanded = false
                                                     medNameError = false
                                                 }
@@ -588,7 +612,7 @@ fun EventCard(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Column(modifier = Modifier.weight(0.8f)) {
+                                Column(modifier = Modifier.weight(0.75f)) {
                                     Text(
                                         text = stringResource(R.string.med_qty_placeholder),
                                         style = MaterialTheme.typography.labelSmall,
@@ -598,59 +622,141 @@ fun EventCard(
                                     OutlinedTextField(
                                         value = newMedQuantity,
                                         onValueChange = { newMedQuantity = it },
-                                        placeholder = { Text(stringResource(R.string.med_qty_placeholder)) },
-                                        modifier = Modifier.fillMaxWidth(),
+                                        placeholder = {
+                                            Text(
+                                                text = stringResource(R.string.med_qty_input_placeholder),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .testTag("quantity_input"),
                                         singleLine = true,
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                                     )
                                 }
                                 
-                                Column(modifier = Modifier.weight(1.2f)) {
+                                Column(modifier = Modifier.weight(1.25f)) {
                                     Text(
                                         text = stringResource(R.string.unit_label),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.secondary,
                                         modifier = Modifier.padding(bottom = 2.dp)
                                     )
+                                    val unitDisplayValue = when (val current = selectedUnit) {
+                                        UnitSelection.None -> ""
+                                        is UnitSelection.Predefined -> stringResource(current.unit.labelRes)
+                                        UnitSelection.Custom -> stringResource(R.string.unit_other)
+                                    }
                                     ExposedDropdownMenuBox(
                                         expanded = unitExpanded,
                                         onExpandedChange = { unitExpanded = !unitExpanded },
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         OutlinedTextField(
-                                            value = newMedUnit,
+                                            value = unitDisplayValue,
                                             onValueChange = {},
                                             readOnly = true,
-                                            placeholder = { Text("\uD83D\uDC8A, \uD83D\uDCA7, \uD83D\uDC89, \uD83E\uDD44, ..") },
-                                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = unitExpanded) },
-                                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, true),
+                                            singleLine = true,
+                                            leadingIcon = (selectedUnit as? UnitSelection.Predefined)?.let { predefined ->
+                                                {
+                                                    MedicationUnitIcon(
+                                                        unit = predefined.unit,
+                                                        size = 20.dp,
+                                                    )
+                                                }
+                                            },
+                                            placeholder = {
+                                                MedicationUnitPlaceholder()
+                                            },
+                                            trailingIcon = {
+                                                if (selectedUnit != UnitSelection.None) {
+                                                    IconButton(
+                                                        onClick = {
+                                                            selectedUnit = UnitSelection.None
+                                                            customUnit = ""
+                                                            unitExpanded = false
+                                                        },
+                                                        modifier = Modifier.testTag("clear_unit_button"),
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Close,
+                                                            contentDescription = stringResource(R.string.cd_clear_unit),
+                                                        )
+                                                    }
+                                                } else {
+                                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = unitExpanded)
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
+                                                .testTag("unit_dropdown_field"),
                                             textStyle = MaterialTheme.typography.bodyMedium
                                         )
                                         ExposedDropdownMenu(
                                             expanded = unitExpanded,
                                             onDismissRequest = { unitExpanded = false }
                                         ) {
-                                            units.forEach { selectionOption ->
+                                            DropdownMenuItem(
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Close,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(18.dp),
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    )
+                                                },
+                                                text = { Text(stringResource(R.string.unit_none)) },
+                                                onClick = {
+                                                    selectedUnit = UnitSelection.None
+                                                    customUnit = ""
+                                                    unitExpanded = false
+                                                },
+                                                modifier = Modifier.testTag("unit_option_none"),
+                                            )
+                                            HorizontalDivider()
+                                            MedicationUnit.DEFAULT_UNITS.forEach { unit ->
                                                 DropdownMenuItem(
-                                                    text = { Text(selectionOption) },
+                                                    leadingIcon = {
+                                                        MedicationUnitIcon(
+                                                            unit = unit,
+                                                            size = 20.dp,
+                                                        )
+                                                    },
+                                                    text = { Text(stringResource(unit.labelRes)) },
                                                     onClick = {
-                                                        newMedUnit = selectionOption
+                                                        selectedUnit = UnitSelection.Predefined(unit)
+                                                        customUnit = ""
                                                         unitExpanded = false
-                                                    }
+                                                    },
+                                                    modifier = Modifier.testTag("unit_option_${unit.id}"),
                                                 )
                                             }
+                                            HorizontalDivider()
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(R.string.unit_other)) },
+                                                onClick = {
+                                                    selectedUnit = UnitSelection.Custom
+                                                    unitExpanded = false
+                                                },
+                                                modifier = Modifier.testTag("unit_option_other"),
+                                            )
                                         }
                                     }
                                 }
                             }
                             
-                            if (newMedUnit == otherUnitLabel) {
+                            if (selectedUnit == UnitSelection.Custom) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 OutlinedTextField(
                                     value = customUnit,
                                     onValueChange = { customUnit = it },
                                     placeholder = { Text(stringResource(R.string.unit_other)) },
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("custom_unit_input"),
                                     singleLine = true
                                 )
                             }
@@ -673,7 +779,7 @@ fun EventCard(
                                         if (newMedName.isBlank()) {
                                             medNameError = true
                                         } else {
-                                            val finalUnit = if (newMedUnit == otherUnitLabel) customUnit.trim() else newMedUnit
+                                            val finalUnit = resolveDosageUnitToStore(selectedUnit, customUnit)
                                         
                                         localMedications = localMedications.toMutableList().apply {
                                             val trimmedName = newMedName.trim()
@@ -694,7 +800,7 @@ fun EventCard(
                                         }
                                         newMedName = ""
                                         newMedQuantity = ""
-                                        newMedUnit = ""
+                                        selectedUnit = UnitSelection.None
                                         customUnit = ""
                                         selectedMedicationId = null
                                         medNameError = false
@@ -730,7 +836,7 @@ fun EventCard(
                                             editingMedicationIndex = null
                                             newMedName = ""
                                             newMedQuantity = ""
-                                            newMedUnit = ""
+                                            selectedUnit = UnitSelection.None
                                             customUnit = ""
                                             medNameError = false
                                         },
@@ -744,7 +850,7 @@ fun EventCard(
                                             if (newMedName.isBlank()) {
                                                 medNameError = true
                                             } else {
-                                                val finalUnit = if (newMedUnit == otherUnitLabel) customUnit.trim() else newMedUnit
+                                                val finalUnit = resolveDosageUnitToStore(selectedUnit, customUnit)
                                                 
                                                 val updatedMed = localMedications[editingMedicationIndex!!].copy(
                                                     id = selectedMedicationId ?: localMedications[editingMedicationIndex!!].id,
@@ -758,7 +864,7 @@ fun EventCard(
                                                 editingMedicationIndex = null
                                                 newMedName = ""
                                                 newMedQuantity = ""
-                                                newMedUnit = ""
+                                                selectedUnit = UnitSelection.None
                                                 customUnit = ""
                                                 selectedMedicationId = null
                                                 medNameError = false
@@ -782,7 +888,7 @@ fun EventCard(
                                         titleError = true
                                     } else {
                                         val finalMeds = if (newMedName.isNotBlank()) {
-                                            val finalUnit = if (newMedUnit == otherUnitLabel) customUnit.trim() else newMedUnit
+                                            val finalUnit = resolveDosageUnitToStore(selectedUnit, customUnit)
                                             val trimmedName = newMedName.trim()
                                             val existingMed = editingMedicationIndex?.let { localMedications[it] }
                                                 ?: selectedMedicationId?.let { id -> allMedications.find { it.id == id } }
@@ -862,7 +968,7 @@ fun EventCard(
                                         titleError = true
                                     } else {
                                         val finalMeds = if (newMedName.isNotBlank()) {
-                                            val finalUnit = if (newMedUnit == otherUnitLabel) customUnit.trim() else newMedUnit
+                                            val finalUnit = resolveDosageUnitToStore(selectedUnit, customUnit)
                                             val trimmedName = newMedName.trim()
                                             val existingMed = editingMedicationIndex?.let { localMedications[it] }
                                                 ?: selectedMedicationId?.let { id -> allMedications.find { it.id == id } }
@@ -925,11 +1031,11 @@ fun EventCardPreview() {
         ),
         medications = listOf(
             MedicationWithDosage(
-                crossRef = EventMedicationEntity("1", "1", "1", "${MedicationUnit.PILL.emoji} ${stringResource(R.string.unit_pill)}"),
+                crossRef = EventMedicationEntity("1", "1", "1", MedicationUnit.PILL.storageId),
                 medication = Medication(id = "1", name = stringResource(R.string.sample_med_aspirin))
             ),
             MedicationWithDosage(
-                crossRef = EventMedicationEntity("1", "2", "1", "${MedicationUnit.PILL.emoji} ${stringResource(R.string.unit_pill)}"),
+                crossRef = EventMedicationEntity("1", "2", "1", MedicationUnit.CAPSULE.storageId),
                 medication = Medication(id = "2", name = stringResource(R.string.sample_med_vitamin_c))
             )
         )
@@ -965,7 +1071,7 @@ fun EventCardTakenPreview() {
         ),
         medications = listOf(
             MedicationWithDosage(
-                crossRef = EventMedicationEntity("1", "3", "200", stringResource(R.string.unit_ml)),
+                crossRef = EventMedicationEntity("1", "3", "200", MedicationUnit.ML.storageId),
                 medication = Medication(id = "3", name = stringResource(R.string.sample_med_water))
             )
         )
@@ -1001,12 +1107,16 @@ fun EventCardExpandedPreview() {
         ),
         medications = listOf(
             MedicationWithDosage(
-                crossRef = EventMedicationEntity("1", "1", "100", stringResource(R.string.unit_mg)),
+                crossRef = EventMedicationEntity("1", "1", "100", MedicationUnit.MG.storageId),
                 medication = Medication(id = "1", name = stringResource(R.string.sample_med_aspirin), currentStock = 24f, lowStockThreshold = 5f)
             ),
             MedicationWithDosage(
-                crossRef = EventMedicationEntity("1", "2", "1", "${MedicationUnit.PILL.emoji} ${stringResource(R.string.unit_pill)}"),
+                crossRef = EventMedicationEntity("1", "2", "1", MedicationUnit.PILL.storageId),
                 medication = Medication(id = "2", name = stringResource(R.string.sample_med_vitamin_c_full))
+            ),
+            MedicationWithDosage(
+                crossRef = EventMedicationEntity("1", "3", "", MedicationUnit.WALK.storageId),
+                medication = Medication(id = "3", name = stringResource(R.string.unit_walk).replaceFirstChar { it.uppercase() })
             )
         )
     )
@@ -1044,11 +1154,11 @@ fun EventCardExpandedOtherPreview() {
         ),
         medications = listOf(
             MedicationWithDosage(
-                crossRef = EventMedicationEntity("1", "1", "100", stringResource(R.string.unit_mg)),
+                crossRef = EventMedicationEntity("1", "1", "100", MedicationUnit.MG.storageId),
                 medication = Medication(id = "1", name = stringResource(R.string.sample_med_aspirin), currentStock = 24f, lowStockThreshold = 5f)
             ),
             MedicationWithDosage(
-                crossRef = EventMedicationEntity("1", "2", "1", "${MedicationUnit.PILL.emoji} ${stringResource(R.string.unit_pill)}"),
+                crossRef = EventMedicationEntity("1", "2", "1", MedicationUnit.PILL.storageId),
                 medication = Medication(id = "2", name = stringResource(R.string.sample_med_vitamin_c_full))
             )
         )

@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Top crown stem and button -->
+    <path
+        android:fillColor="#C98C3A"
+        android:pathData="M9.6,2.2H14.4A0.9,0.9 0 0,1 14.4,4H9.6A0.9,0.9 0 0,1 9.6,2.2Z" />
+    <path
+        android:fillColor="#C98C3A"
+        android:pathData="M11,3.8H13V6H11Z" />
+    <!-- Side pusher -->
+    <path
+        android:fillColor="#C98C3A"
+        android:pathData="M17.2,6.2L19.1,4.6L20.3,5.9L18.4,7.5Z" />
+    <!-- Stopwatch dial -->
+    <path
+        android:fillColor="#F7DBA3"
+        android:pathData="M12,5.6A7.6,7.6 0 1,1 11.99,5.6Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#C98C3A" />
+    <!-- 15-minute highlighted sector -->
+    <path
+        android:fillColor="#E8A64A"
+        android:fillAlpha="0.65"
+        android:pathData="M12,13.2V7.2A6,6 0 0,1 18,13.2Z" />
+    <!-- Hands -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,8.4V13.2L15.4,13.2"
+        android:strokeWidth="1.5"
+        android:strokeColor="#5E4627"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Center pin -->
+    <path
+        android:fillColor="#5E4627"
+        android:pathData="M12,12A1.2,1.2 0 1,1 11.99,12Z" />
+</vector>

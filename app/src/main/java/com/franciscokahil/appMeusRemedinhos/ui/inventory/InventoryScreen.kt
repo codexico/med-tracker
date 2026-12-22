@@ -28,8 +28,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.franciscokahil.appMeusRemedinhos.R
 import com.franciscokahil.appMeusRemedinhos.data.local.AppDatabase
 import com.franciscokahil.appMeusRemedinhos.data.local.Medication
+import com.franciscokahil.appMeusRemedinhos.data.local.MedicationUnit
 import com.franciscokahil.appMeusRemedinhos.data.repository.EventRepositoryImpl
 import com.franciscokahil.appMeusRemedinhos.ui.components.CombinedPreviews
+import com.franciscokahil.appMeusRemedinhos.ui.components.MedicationUnitIcon
 import com.franciscokahil.appMeusRemedinhos.data.repository.MedicationRepositoryImpl
 import com.franciscokahil.appMeusRemedinhos.ui.theme.MeusRemedinhosTheme
 import kotlinx.coroutines.delay
@@ -208,16 +210,32 @@ fun MedicationStockCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = medication.nameWithEmoji,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    val resolvedUnit = MedicationUnit.fromStoredValue(medication.dosageUnit)
+                    if (resolvedUnit != null) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            MedicationUnitIcon(unit = resolvedUnit, size = 18.dp)
+                            Text(
+                                text = medication.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = medication.nameWithEmoji,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                     Spacer(modifier = Modifier.height(4.dp))
                     
                     val stockValue = formatFloat(medication.currentStock)
-                    val stockTextDisplay = if (medication.dosageUnit.isNotEmpty()) {
-                        stringResource(R.string.stock_remaining_with_unit_label, stockValue, medication.dosageUnit)
+                    val stockUnitLabel = resolvedUnit?.let { stringResource(it.labelRes) } ?: medication.dosageUnit
+                    val stockTextDisplay = if (stockUnitLabel.isNotEmpty()) {
+                        stringResource(R.string.stock_remaining_with_unit_label, stockValue, stockUnitLabel)
                     } else {
                         stringResource(R.string.stock_remaining_label, stockValue)
                     }

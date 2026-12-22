@@ -1,0 +1,61 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:rotation="-45">
+        <!-- Fine needle -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M18.4,12H22.2"
+            android:strokeWidth="1.3"
+            android:strokeColor="#427587"
+            android:strokeLineCap="round" />
+        <!-- Plunger handle -->
+        <path
+            android:fillColor="#E07A6B"
+            android:pathData="M2.2,11.1H7V12.9H2.2Z" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M2.4,9.1V14.9"
+            android:strokeWidth="1.6"
+            android:strokeColor="#B85648"
+            android:strokeLineCap="round" />
+        <!-- Barrel flange -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M6.8,7.9V16.1"
+            android:strokeWidth="1.7"
+            android:strokeColor="#427587"
+            android:strokeLineCap="round" />
+        <!-- Syringe barrel -->
+        <path
+            android:fillColor="#D9EEF5"
+            android:pathData="M7,9.2H16.6L18.4,10.7V13.3L16.6,14.8H7Z" />
+        <!-- Liquid inside barrel -->
+        <path
+            android:fillColor="#8BC5D9"
+            android:pathData="M9.6,9.2H16.6L18.4,10.7V13.3L16.6,14.8H9.6Z" />
+        <!-- Stopper -->
+        <path
+            android:fillColor="#E07A6B"
+            android:pathData="M8.6,9.2H10.2V14.8H8.6Z" />
+        <!-- Barrel outline -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M7,9.2H16.6L18.4,10.7V13.3L16.6,14.8H7Z"
+            android:strokeWidth="1.25"
+            android:strokeColor="#427587"
+            android:strokeLineJoin="round" />
+        <!-- Graduation ticks -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M11.6,9.4V11.3M13.6,9.4V11.3M15.6,9.4V11.3"
+            android:strokeWidth="1.05"
+            android:strokeColor="#355F6E"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

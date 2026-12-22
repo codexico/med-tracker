@@ -57,6 +57,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import com.franciscokahil.appMeusRemedinhos.data.local.MedicationUnit
+import com.franciscokahil.appMeusRemedinhos.ui.components.MedicationUnitIcon
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -378,14 +380,23 @@ private fun ReadyToSaveIllustration(isActive: Boolean) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text(
-                        text = "💊 ${stringResource(R.string.medications_label)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.weight(1f, fill = false),
-                    )
+                    ) {
+                        MedicationUnitIcon(
+                            unit = MedicationUnit.PILL,
+                            size = 14.dp,
+                        )
+                        Text(
+                            text = stringResource(R.string.medications_label),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
                         shape = MaterialTheme.shapes.small,
@@ -749,14 +760,29 @@ private fun AddMedicationsIllustration(isActive: Boolean) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
-                            Text(
-                                text = "1 💊 ${stringResource(R.string.sample_med_aspirin)}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                Text(
+                                    text = "1",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                MedicationUnitIcon(
+                                    unit = MedicationUnit.PILL,
+                                    size = 13.dp,
+                                )
+                                Text(
+                                    text = stringResource(R.string.sample_med_aspirin),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = null,
@@ -794,7 +820,12 @@ private fun AddMedicationsIllustration(isActive: Boolean) {
                         )
                         MiniFormField(
                             label = stringResource(R.string.unit_label),
-                            value = if (phase == 2 && !isPreview) " " else "💊 ${stringResource(R.string.unit_pill)}",
+                            value = if (phase == 2 && !isPreview) " " else stringResource(R.string.unit_pill),
+                            leadingIcon = if (phase == 2 && !isPreview) {
+                                null
+                            } else {
+                                { MedicationUnitIcon(unit = MedicationUnit.PILL, size = 13.dp) }
+                            },
                             modifier = Modifier.weight(1.3f),
                         )
                     }
@@ -840,6 +871,7 @@ private fun MiniFormField(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
+    leadingIcon: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = modifier,
@@ -858,14 +890,20 @@ private fun MiniFormField(
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
+            Row(
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                leadingIcon?.invoke()
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -972,13 +1010,19 @@ private fun StockControlIllustration(isActive: Boolean) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "💊 ${stringResource(R.string.sample_med_vitamin_c)}",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        MedicationUnitIcon(unit = MedicationUnit.PILL, size = 15.dp)
+                        Text(
+                            text = stringResource(R.string.sample_med_vitamin_c),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     Text(
                         text = stringResource(R.string.stock_remaining_with_unit_label, "20", unitPlural),
                         style = MaterialTheme.typography.bodySmall,
@@ -1002,13 +1046,19 @@ private fun StockControlIllustration(isActive: Boolean) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "💊 ${stringResource(R.string.sample_med_aspirin)}",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        MedicationUnitIcon(unit = MedicationUnit.PILL, size = 15.dp)
+                        Text(
+                            text = stringResource(R.string.sample_med_aspirin),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     Text(
                         text = stringResource(R.string.stock_remaining_with_unit_label, "2", unitPlural),
                         style = MaterialTheme.typography.bodySmall,
@@ -1136,23 +1186,40 @@ private fun DailyUseIllustration(isActive: Boolean) {
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Text(
-                            text = "08:00 • 1 💊 ${stringResource(R.string.sample_med_aspirin)}",
-                            style = MaterialTheme.typography.labelSmall.copy(
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            val subTextStyle = MaterialTheme.typography.labelSmall.copy(
                                 textDecoration = if (isBreakfastTaken) {
                                     TextDecoration.LineThrough
                                 } else {
                                     TextDecoration.None
                                 },
-                            ),
-                            color = if (isBreakfastTaken) {
+                            )
+                            val subTextColor = if (isBreakfastTaken) {
                                 MaterialTheme.colorScheme.outline
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                            }
+                            Text(
+                                text = "08:00 • 1",
+                                style = subTextStyle,
+                                color = subTextColor,
+                                maxLines = 1,
+                            )
+                            MedicationUnitIcon(
+                                unit = MedicationUnit.PILL,
+                                size = 12.dp,
+                            )
+                            Text(
+                                text = stringResource(R.string.sample_med_aspirin),
+                                style = subTextStyle,
+                                color = subTextColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Box(
@@ -1397,7 +1464,7 @@ private fun NotificationsIllustration(isActive: Boolean) {
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "${stringResource(R.string.notification_med_prefix)}: 1 💊 ${stringResource(R.string.sample_med_aspirin)}",
+                            text = "${stringResource(R.string.notification_med_prefix)}: 1 ${MedicationUnit.PILL.emoji} ${stringResource(R.string.sample_med_aspirin)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

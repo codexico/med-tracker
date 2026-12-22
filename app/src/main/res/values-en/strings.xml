@@ -22,6 +22,7 @@
 
     <string name="preset_other">Other</string>
     <string name="unit_other">Other unit…</string>
+    <string name="unit_none">No unit</string>
     <string name="unit_label">Choose</string>
     <string name="unit_pill">pill</string>
     <string name="unit_capsule">capsule</string>
@@ -29,10 +30,16 @@
     <string name="unit_ml">ml</string>
     <string name="unit_drops">drops</string>
     <string name="unit_spoon">spoon</string>
+    <string name="unit_walk">walk</string>
+    <string name="unit_exercise">exercise</string>
+    <string name="unit_min">min</string>
     <string name="unit_application">application</string>
+    <string name="unit_sachet">sachet</string>
+    <string name="unit_patch">patch</string>
     <string name="unit_g">g</string>
     <string name="unit_ui">UI</string>
     <string name="unit_spray">spray</string>
+    <string name="cd_clear_unit">Clear unit</string>
     <string name="permission_dialog_title">Allow Notifications</string>
     <string name="permission_dialog_desc">To notify you at the exact time of your events, we need permission to send notifications.</string>
     <string name="permission_dialog_confirm">Allow</string>
@@ -63,6 +70,7 @@
     <string name="medication_item_format_simple">%1$s</string>
     <string name="med_name_error">Please enter a name</string>
     <string name="med_qty_placeholder">Qty</string>
+    <string name="med_qty_input_placeholder">e.g., 1</string>
     <string name="ok">OK</string>
     <string name="delete_confirm_title">Delete reminder?</string>
     <string name="delete_confirm_desc">Are you sure you want to remove this reminder and all associated medications?</string>

@@ -22,6 +22,7 @@
 
     <string name="preset_other">Outro</string>
     <string name="unit_other">Outra unidade…</string>
+    <string name="unit_none">Sem unidade</string>
     <string name="unit_label">Escolha</string>
     <string name="unit_pill">comprimido</string>
     <string name="unit_capsule">cápsula</string>
@@ -29,10 +30,16 @@
     <string name="unit_ml">ml</string>
     <string name="unit_drops">gotas</string>
     <string name="unit_spoon">colher</string>
+    <string name="unit_walk">caminhada</string>
+    <string name="unit_exercise">exercício</string>
+    <string name="unit_min">min</string>
     <string name="unit_application">aplicação</string>
+    <string name="unit_sachet">sachê</string>
+    <string name="unit_patch">adesivo</string>
     <string name="unit_g">g</string>
     <string name="unit_ui">UI</string>
     <string name="unit_spray">jato</string>
+    <string name="cd_clear_unit">Limpar unidade</string>
     <string name="permission_dialog_title">Permitir Notificações</string>
     <string name="permission_dialog_desc">Para que possamos te avisar no horário exato dos seus compromissos, precisamos da sua permissão para enviar notificações.</string>
     <string name="permission_dialog_confirm">Permitir</string>
@@ -63,6 +70,7 @@
     <string name="medication_item_format_simple">%1$s</string>
     <string name="med_name_error">Por favor, informe o nome</string>
     <string name="med_qty_placeholder">Quantidade</string>
+    <string name="med_qty_input_placeholder">Ex: 1</string>
     <string name="ok">OK</string>
     <string name="delete_confirm_title">Remover horário?</string>
     <string name="delete_confirm_desc">Tem certeza que deseja remover este horário e todos os medicamentos associados?</string>
