@@ -67,4 +67,27 @@ class EventDaoTest {
         val allEvents = dao.getAllEventsWithMedications().first()
         assertEquals(0, allEvents.size)
     }
+
+    @Test
+    fun upsertEventAndMedication_preservesExistingLinksAndStock() = runBlocking {
+        val medDao = database.medicationDao()
+        val event = EventEntity(id = "event-1", title = "Manhã", time = "08:00", type = EventType.MORNING)
+        val med = Medication(id = "med-1", name = "Aspirina", currentStock = 25f, lowStockThreshold = 5f)
+        val link = EventMedicationEntity(eventId = event.id, medicationId = med.id, dosageValue = "1", dosageUnit = "💊 comprimido")
+
+        dao.insertEvent(event)
+        medDao.insertMedication(med)
+        dao.insertEventMedications(listOf(link))
+
+        // Upserting existing event and medication must NOT trigger SQLite REPLACE DELETE + CASCADE
+        dao.insertEvent(event.copy(time = "09:00"))
+        medDao.insertMedication(med.copy(name = "Aspirina 500mg"))
+
+        val events = dao.getAllEventsWithMedications().first()
+        assertEquals(1, events.size)
+        assertEquals("09:00", events[0].event.time)
+        assertEquals(1, events[0].medications.size)
+        assertEquals("Aspirina 500mg", events[0].medications[0].medication.name)
+        assertEquals(25f, events[0].medications[0].medication.currentStock, 0.001f)
+    }
 }

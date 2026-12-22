@@ -103,6 +103,7 @@ class InventoryTests {
     fun `insertMedication should use correct mapping to DAO when new`() = runTest {
         val med = Medication(id = "id1", name = "Test Med", currentStock = 50f)
         coEvery { medicationDao.getMedicationByName("Test Med") } returns null
+        coEvery { medicationDao.getMedicationById("id1") } returns null
         
         medicationRepository.insertMedication(med)
         
@@ -120,6 +121,82 @@ class InventoryTests {
         
         assertEquals("old-id", effectiveId)
         coVerify { medicationDao.updateMedication(match { it.id == "old-id" && it.currentStock == 20f }) }
+        coVerify(exactly = 0) { medicationDao.insertMedication(any()) }
+    }
+
+    @Test
+    fun `insertMedication should preserve existing stock and threshold when incoming values are zero`() = runTest {
+        val existingMed = Medication(
+            id = "old-id",
+            name = "Aspirina",
+            dosageValue = "1",
+            dosageUnit = "💊 comprimido",
+            currentStock = 30f,
+            lowStockThreshold = 7f,
+        )
+        val incomingFromEventCard = Medication(
+            id = "new-id",
+            name = "Aspirina",
+            dosageValue = "2",
+            dosageUnit = "",
+            currentStock = 0f,
+            lowStockThreshold = 0f,
+        )
+
+        coEvery { medicationDao.getMedicationByName("Aspirina") } returns existingMed
+
+        val effectiveId = medicationRepository.insertMedication(incomingFromEventCard)
+
+        assertEquals("old-id", effectiveId)
+        coVerify {
+            medicationDao.updateMedication(
+                match {
+                    it.id == "old-id" &&
+                        it.dosageValue == "2" &&
+                        it.dosageUnit == "💊 comprimido" &&
+                        it.currentStock == 30f &&
+                        it.lowStockThreshold == 7f
+                }
+            )
+        }
+        coVerify(exactly = 0) { medicationDao.insertMedication(any()) }
+    }
+
+    @Test
+    fun `insertMedication should update existing record by id when medication is renamed`() = runTest {
+        val existingMed = Medication(
+            id = "med-id-1",
+            name = "Aspirina",
+            dosageValue = "1",
+            dosageUnit = "💊 comprimido",
+            currentStock = 25f,
+            lowStockThreshold = 5f,
+        )
+        val renamedMed = Medication(
+            id = "med-id-1",
+            name = "Aspirina 500mg",
+            dosageValue = "1",
+            dosageUnit = "💊 comprimido",
+            currentStock = 0f,
+            lowStockThreshold = 0f,
+        )
+
+        coEvery { medicationDao.getMedicationByName("Aspirina 500mg") } returns null
+        coEvery { medicationDao.getMedicationById("med-id-1") } returns existingMed
+
+        val effectiveId = medicationRepository.insertMedication(renamedMed)
+
+        assertEquals("med-id-1", effectiveId)
+        coVerify {
+            medicationDao.updateMedication(
+                match {
+                    it.id == "med-id-1" &&
+                        it.name == "Aspirina 500mg" &&
+                        it.currentStock == 25f &&
+                        it.lowStockThreshold == 5f
+                }
+            )
+        }
         coVerify(exactly = 0) { medicationDao.insertMedication(any()) }
     }
 
