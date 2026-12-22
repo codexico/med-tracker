@@ -33,7 +33,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddAlarm
 import androidx.compose.material.icons.filled.Inventory
@@ -46,6 +49,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -85,6 +89,7 @@ import com.franciscokahil.appMeusRemedinhos.data.local.MedicationWithDosage
 import com.franciscokahil.appMeusRemedinhos.data.repository.EventRepositoryImpl
 import com.franciscokahil.appMeusRemedinhos.data.repository.MedicationRepositoryImpl
 import com.franciscokahil.appMeusRemedinhos.ui.components.CombinedPreviews
+import com.franciscokahil.appMeusRemedinhos.ui.help.HelpTopic
 import com.franciscokahil.appMeusRemedinhos.ui.theme.MeusRemedinhosTheme
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -94,6 +99,7 @@ import androidx.core.content.ContextCompat
 @Composable
 fun DashboardScreen(
     onNavigateToInventory: (String?) -> Unit,
+    onNavigateToHelp: (Int) -> Unit = {},
     highlightedId: String? = null,
     onHighlightedConsumed: () -> Unit = {},
 ) {
@@ -249,6 +255,16 @@ fun DashboardScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
+                    IconButton(
+                        onClick = { onNavigateToHelp(HelpTopic.CHOOSE_SCHEDULE.pageIndex) },
+                        modifier = Modifier.testTag("help_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
+                            contentDescription = stringResource(R.string.cd_help),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -388,6 +404,7 @@ fun DashboardScreen(
                     OnboardingEmptyState(
                         paddingValues = PaddingValues(0.dp),
                         onAddClick = { isFabExpanded = true },
+                        onHelpClick = { onNavigateToHelp(HelpTopic.CHOOSE_SCHEDULE.pageIndex) },
                         modifier = Modifier.testTag("empty_state")
                     )
                 } else {
@@ -567,11 +584,13 @@ fun PendingEventCard(
 fun OnboardingEmptyState(
     paddingValues: PaddingValues,
     onAddClick: () -> Unit,
+    onHelpClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(paddingValues)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -613,6 +632,19 @@ fun OnboardingEmptyState(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.outline
         )
+        Spacer(modifier = Modifier.height(20.dp))
+        OutlinedButton(
+            onClick = onHelpClick,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.testTag("onboarding_help_button"),
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
+                contentDescription = null,
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.onboarding_how_it_works))
+        }
     }
 }
 

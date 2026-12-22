@@ -8,6 +8,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.franciscokahil.appMeusRemedinhos.ui.dashboard.DashboardScreen
+import com.franciscokahil.appMeusRemedinhos.ui.help.HelpTopic
+import com.franciscokahil.appMeusRemedinhos.ui.help.HelpTutorialScreen
 import com.franciscokahil.appMeusRemedinhos.ui.inventory.InventoryScreen
 
 @Composable
@@ -32,9 +34,14 @@ fun MainNavigation(
     NavHost(navController = navController, startDestination = startDestination) {
         composable("dashboard") {
             DashboardScreen(
-                onNavigateToInventory = { medId -> 
+                onNavigateToInventory = { medId ->
                     val route = if (medId != null) "inventory?medId=$medId" else "inventory"
-                    navController.navigate(route) 
+                    navController.navigate(route)
+                },
+                onNavigateToHelp = { page ->
+                    navController.navigate("help?page=$page") {
+                        launchSingleTop = true
+                    }
                 },
                 highlightedId = highlightedId,
                 onHighlightedConsumed = onHighlightedConsumed
@@ -53,9 +60,32 @@ fun MainNavigation(
             val medId = backStackEntry.arguments?.getString("medId")
             InventoryScreen(
                 highlightedMedId = medId,
-            ) {
-                navController.popBackStack()
-            }
+                onNavigateToHelp = {
+                    navController.navigate("help?page=${HelpTopic.STOCK_CONTROL.pageIndex}") {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+            )
+        }
+        composable(
+            route = "help?page={page}",
+            arguments = listOf(
+                navArgument("page") {
+                    type = NavType.IntType
+                    defaultValue = 0
+                },
+            ),
+        ) { backStackEntry ->
+            val page = backStackEntry.arguments?.getInt("page") ?: 0
+            HelpTutorialScreen(
+                initialPage = page,
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+            )
         }
     }
 }
