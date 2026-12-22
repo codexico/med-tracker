@@ -4,10 +4,13 @@
 
 ---
 
-## 1. Smart Onboarding
-Interactive first-run experience that guides the user to set up their first medication reminder.
-- **Capabilities**: Friendly empty state, pulsating tooltips, and manual presets (Breakfast, Lunch, etc.).
-- **Technical**: Uses `rememberTooltipState` and `LaunchedEffect` for dynamic guidance.
+## 1. Smart Onboarding & On-Demand Help Guide
+Interactive first-run experience paired with an accessible, illustrated tutorial carousel that users can reopen at any time.
+- **Capabilities**:
+  - Friendly empty state with pulsating tooltips, manual presets (Breakfast, Lunch, etc.), and a **"See how it works"** button.
+  - 7-step guided **How to Use** walkthrough (`HorizontalPager` with quick topic chips, contextual intro text above each mockup, short bullets, optional tips, and Previous/Next/Got it controls) covering picking a time, saving right away, adjusting the exact hour/minute, adding medications, tracking stock, daily mark-as-taken & editing, and offline notifications.
+  - Accessible via the `?` help button in the Dashboard and Stock Management top bars (opening contextually on the Stock step when launched from Stock Management).
+- **Technical**: Uses `rememberTooltipState`, `LaunchedEffect`, Jetpack Compose `HorizontalPager`, native Compose UI mockups, and full PT-BR/EN-US localization.
 
 ## 2. Dynamic Medication Schedule (Dashboard)
 A chronological view of all medications scheduled for the current day.
