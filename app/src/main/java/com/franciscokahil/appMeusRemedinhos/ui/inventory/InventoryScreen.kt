@@ -26,7 +26,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.franciscokahil.appMeusRemedinhos.R
-import com.franciscokahil.appMeusRemedinhos.background.NotificationHelper
 import com.franciscokahil.appMeusRemedinhos.data.local.AppDatabase
 import com.franciscokahil.appMeusRemedinhos.data.local.Medication
 import com.franciscokahil.appMeusRemedinhos.data.repository.EventRepositoryImpl
@@ -44,11 +43,11 @@ fun InventoryScreen(
     onNavigateBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val database = remember { AppDatabase.getDatabase(context) }
-    val medRepository = remember { MedicationRepositoryImpl(context, database.medicationDao(), database.doseHistoryDao()) }
-    val eventRepository = remember { EventRepositoryImpl(context, database.eventDao()) }
-    val notificationHelper = remember { NotificationHelper(context) }
-    val factory = remember { InventoryViewModelFactory(medRepository, eventRepository, notificationHelper) }
+    val appContext = remember(context) { context.applicationContext ?: context }
+    val database = remember { AppDatabase.getDatabase(appContext) }
+    val medRepository = remember { MedicationRepositoryImpl(appContext, database.medicationDao(), database.doseHistoryDao()) }
+    val eventRepository = remember { EventRepositoryImpl(appContext, database.eventDao()) }
+    val factory = remember { InventoryViewModelFactory(medRepository, eventRepository) }
     val viewModel: InventoryViewModel = viewModel(factory = factory)
 
     val uiModels by viewModel.medications.collectAsState()

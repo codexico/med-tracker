@@ -100,7 +100,6 @@
     <string name="stock_banner_more"> and more…</string>
     <string name="stock_banner_action">Refill</string>
     <string name="stock_notification_single">Medication %1$s is running low.</string>
-    <string name="stock_notification_multiple">You have %1$d medications with low stock.</string>
     <string name="pending_yesterday_title">Yesterday\'s Pending</string>
     <string name="pending_yesterday_desc">Not registered yesterday</string>
     <string name="take_late_action">Taken</string>

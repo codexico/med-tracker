@@ -104,10 +104,11 @@ fun DashboardScreen(
     onHighlightedConsumed: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val database = remember { AppDatabase.getDatabase(context) }
-    val eventRepository = remember { EventRepositoryImpl(context, database.eventDao()) }
-    val medicationRepository = remember { MedicationRepositoryImpl(context, database.medicationDao(), database.doseHistoryDao()) }
-    val alarmScheduler = remember { AlarmSchedulerImpl(context) }
+    val appContext = remember(context) { context.applicationContext ?: context }
+    val database = remember { AppDatabase.getDatabase(appContext) }
+    val eventRepository = remember { EventRepositoryImpl(appContext, database.eventDao()) }
+    val medicationRepository = remember { MedicationRepositoryImpl(appContext, database.medicationDao(), database.doseHistoryDao()) }
+    val alarmScheduler = remember { AlarmSchedulerImpl(appContext) }
     val factory = remember { DashboardViewModelFactory(eventRepository, medicationRepository, alarmScheduler) }
     val viewModel: DashboardViewModel = viewModel(factory = factory)
     

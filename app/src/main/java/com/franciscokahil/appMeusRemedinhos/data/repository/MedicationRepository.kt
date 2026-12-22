@@ -1,6 +1,7 @@
 package com.franciscokahil.appMeusRemedinhos.data.repository
 
 import android.content.Context
+import com.franciscokahil.appMeusRemedinhos.background.NotificationHelper
 import com.franciscokahil.appMeusRemedinhos.data.local.DoseHistoryDao
 import com.franciscokahil.appMeusRemedinhos.data.local.DoseHistoryEntity
 import com.franciscokahil.appMeusRemedinhos.data.local.Medication
@@ -40,6 +41,7 @@ class MedicationRepositoryImpl(
     private val context: Context,
     private val medicationDao: MedicationDao,
     private val doseHistoryDao: DoseHistoryDao,
+    private val notificationHelper: NotificationHelper = NotificationHelper(context),
 ) : MedicationRepository {
     private val mutex = Mutex()
 
@@ -61,6 +63,9 @@ class MedicationRepositoryImpl(
                     lowStockThreshold = if (medication.lowStockThreshold > 0f) medication.lowStockThreshold else existing.lowStockThreshold,
                 )
                 medicationDao.updateMedication(merged)
+                if (!NotificationHelper.isLowStock(merged)) {
+                    notificationHelper.cancelStockNotification(existing.id)
+                }
                 existing.id
             } else {
                 medicationDao.insertMedication(medication)
@@ -71,10 +76,14 @@ class MedicationRepositoryImpl(
 
     override suspend fun updateMedication(medication: Medication) {
         medicationDao.updateMedication(medication)
+        if (!NotificationHelper.isLowStock(medication)) {
+            notificationHelper.cancelStockNotification(medication.id)
+        }
     }
 
     override suspend fun deleteMedication(medication: Medication) {
         medicationDao.deleteMedication(medication)
+        notificationHelper.cancelStockNotification(medication.id)
     }
 
     override suspend fun markAsTaken(
@@ -126,10 +135,12 @@ class MedicationRepositoryImpl(
             val dosesToday = doseHistoryDao.getDosesForEventTodaySync(eventId, startOfDay)
             dosesToday.forEach { dose ->
                 if (dose.status == "TAKEN") {
-                    medicationDao.updateStock(
-                        dose.medicationId,
-                        (medicationDao.getMedicationById(dose.medicationId)?.currentStock ?: 0f) + dose.amountTaken
-                    )
+                    val medication = medicationDao.getMedicationById(dose.medicationId)
+                    val restoredStock = (medication?.currentStock ?: 0f) + dose.amountTaken
+                    medicationDao.updateStock(dose.medicationId, restoredStock)
+                    if (medication != null && !NotificationHelper.isLowStock(medication.copy(currentStock = restoredStock))) {
+                        notificationHelper.cancelStockNotification(dose.medicationId)
+                    }
                 }
             }
             doseHistoryDao.deleteDosesForEventToday(eventId, startOfDay)

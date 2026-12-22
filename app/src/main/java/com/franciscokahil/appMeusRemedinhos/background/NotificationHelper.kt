@@ -8,11 +8,18 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.franciscokahil.appMeusRemedinhos.R
+import com.franciscokahil.appMeusRemedinhos.data.local.Medication
 
 class NotificationHelper(private val context: Context) {
     companion object {
         const val EVENTS_CHANNEL_ID = "medication_events_channel"
         const val STOCK_CHANNEL_ID = "medication_stock_channel"
+
+        fun isLowStock(medication: Medication): Boolean =
+            medication.lowStockThreshold > 0f && medication.currentStock <= medication.lowStockThreshold
+
+        fun stockNotificationId(medicationId: String): Int =
+            ("stock_$medicationId").hashCode() and 0x7FFFFFFF
     }
 
     enum class NotificationType(
@@ -41,7 +48,7 @@ class NotificationHelper(private val context: Context) {
     fun createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val notificationManager =
-                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
 
             NotificationType.entries.forEach { type ->
                 val channel = NotificationChannel(
@@ -54,7 +61,7 @@ class NotificationHelper(private val context: Context) {
                     enableVibration(type == NotificationType.EVENTS)
                     setShowBadge(true)
                 }
-                notificationManager.createNotificationChannel(channel)
+                notificationManager?.createNotificationChannel(channel)
             }
         }
     }
@@ -93,22 +100,20 @@ class NotificationHelper(private val context: Context) {
             .setAutoCancel(true)
 
         val notificationManager =
-            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
 
-        notificationManager.notify(notificationId, builder.build())
+        notificationManager?.notify(notificationId, builder.build())
     }
 
     /**
      * Stock notifications are keyed per-medication so that clearing or refreshing
      * one medication's low-stock alert never touches another medication's.
      */
-    fun getStockNotificationId(medicationId: String): Int {
-        return ("stock_$medicationId").hashCode() and 0x7FFFFFFF
-    }
+    fun getStockNotificationId(medicationId: String): Int = stockNotificationId(medicationId)
 
     fun cancelStockNotification(medicationId: String) {
         val notificationManager =
-            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.cancel(getStockNotificationId(medicationId))
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        notificationManager?.cancel(getStockNotificationId(medicationId))
     }
 }
