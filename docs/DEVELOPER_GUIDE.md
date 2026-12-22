@@ -7,24 +7,24 @@
 ## 1. Local Development Setup
 
 ### 1.1 Prerequisites
-- **JDK 17** (OpenJDK recommended).
-- **Android Studio Ladybug (2024.1.1)** or later.
-- **Android SDK API 34+** (Android 14).
-- **Gradle 8.x** (bundled with the project).
+- **JDK 17+** (OpenJDK / `mise`, or Android Studio's embedded JBR).
+- **Android Studio** (compatible with AGP 9.x).
+- **Android SDK** (`compileSdk = 37`, `targetSdk = 36`, `minSdk = 24`).
+- **Gradle 9.x** (wrapper bundled with the project).
 
 ### 1.2 Installation & Run
-1.  **Clone** the repository and navigate to the `Kotlin` directory.
+1.  **Clone** the repository.
 2.  **Open** the project in Android Studio.
 3.  **Sync Gradle** to download all dependencies.
-4.  **Run** the `:app` module on an emulator (API 34) or a physical device.
+4.  **Run** the `:app` module on an emulator (API 34+) or a physical device.
 
-### 1.3 Linux / Distrobox Environment
-For Linux developers using Distrobox:
+### 1.3 Linux CLI Environment
+Builds and tests run natively on Linux. When running `./gradlew` from the terminal outside Android Studio, ensure `JAVA_HOME` is exported (for example via `mise` or Android Studio's embedded JBR):
 ```bash
-distrobox enter ubuntu22-android
+export JAVA_HOME="$HOME/.local/share/JetBrains/Toolbox/apps/android-studio/jbr"
+export PATH="$JAVA_HOME/bin:$PATH"
 ./gradlew assembleDebug
 ```
-Refer to [docs/DISTROBOX_GUIDE.md](DISTROBOX_GUIDE.md) for detailed setup.
 
 ---
 

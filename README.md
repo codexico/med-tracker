@@ -38,17 +38,17 @@ Evolved from PWA → React Native → **Kotlin Native** to unlock robust backgro
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Android Studio **Ladybug (2024.1.1)** or later.
-- JDK **17**.
-- Android SDK **34+** (Android 14).
+- Android Studio (compatible with AGP 9.x).
+- JDK **17+** (or Android Studio's embedded JBR).
+- Android SDK **36/37** (`compileSdk = 37`, `targetSdk = 36`, `minSdk = 24`).
 
 ### Local Execution
 1. Clone the repository.
-2. Open the `Kotlin` folder in Android Studio.
+2. Open the project root folder in Android Studio.
 3. Sync Gradle and run the `:app` module.
 
 > [!TIP]
-> For Linux users, we recommend using a **Distrobox** container for a consistent build environment. See [Distrobox Guide](docs/DISTROBOX_GUIDE.md).
+> Everything runs natively on Linux — no container is needed. If you run `./gradlew` from the terminal outside Android Studio, make sure `JAVA_HOME` is set (for example via `mise` or Android Studio's embedded JBR).
 
 ---
 

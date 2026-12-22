@@ -4,15 +4,13 @@ Este documento descreve o procedimento padrão para gerar uma nova versão do ap
 
 ---
 
-## 📦 Ambiente de Build (Distrobox)
+## 📦 Ambiente de Build
 
-Este projeto utiliza um ambiente isolado para build. **Todas as etapas de build e teste devem ser executadas dentro do container Distrobox.**
+Os builds e testes rodam **nativamente no host**, seja pelo Android Studio ou pelo terminal local com `./gradlew`.
 
-**Como entrar no ambiente:**
-```bash
-distrobox enter ubuntu22-android
-```
-*(Para mais detalhes, veja o [Guia do Distrobox](DISTROBOX_GUIDE.md))*
+**Pré-requisitos:**
+- Android SDK configurado (`ANDROID_HOME` ou `local.properties`).
+- JDK **17+** (ou o JBR embutido no Android Studio). Para rodar `./gradlew` pelo terminal, garanta que `JAVA_HOME` esteja exportado (ex.: via `mise` ou apontando para o JBR do Android Studio).
 
 ---
 
@@ -39,9 +37,10 @@ O primeiro passo de qualquer release é garantir que nada foi quebrado.
 ```
 
 ### 2. Commit de Alterações Pendentes
-Nenhuma alteração deve ficar de fora do binário gerado.
+Nenhuma alteração relevante deve ficar de fora do binário gerado. Verifique o que está pendente e adicione explicitamente apenas os arquivos do release (evitando arquivos locais da IDE).
 ```bash
-git add .
+git status
+git add <arquivos>
 git commit -m "feat/fix: descrição das mudanças antes do release"
 ```
 
@@ -77,15 +76,15 @@ gh release create v<versionName> --generate-notes
 
 ## 📋 Instruções para o AI Agent
 
-Quando o usuário solicitar um **"Release"**, o Agent deve agir como um pair programmer sênior e seguir este protocolo, **sempre garantindo que os comandos de build rodem no ambiente Distrobox**:
+Quando o usuário solicitar um **"Release"**, o Agent deve agir como um pair programmer sênior e seguir este protocolo:
 
-1.  **Ambiente**: Verificar se o comando está sendo executado dentro do container. Se estiver fora, prefixar comandos Gradle com `distrobox-enter -n ubuntu22-android --`.
-2.  **Tests**: Rodar os testes unitários.
-3.  **Check-in**: Verificar se há arquivos não commitados e realizar o commit.
-4.  **Version Bump**: Incrementar `versionCode` (+1) e `versionName` (Minor ou Patch).
-5.  **Build**: Executar o build do bundle.
-6.  **Finalize Git**: Commitar o bump, criar a tag e executar o `push` com `--follow-tags`.
-7.  **Relatório**: Informar o sucesso, a nova versão e o local do arquivo `.aab`.
+1.  **Ambiente**: Executar os builds e testes nativamente no host (via Gradle do Android Studio ou `./gradlew` com `JAVA_HOME` configurado).
+2.  **Tests**: Rodar os testes unitários (`testDebugUnitTest`).
+3.  **Check-in**: Verificar `git status` e commitar explicitamente os arquivos pendentes relevantes (nunca arquivos locais da IDE).
+4.  **Version Bump**: Incrementar `versionCode` (+1) e `versionName` (Major, Minor ou Patch).
+5.  **Build**: Executar `clean :app:bundleRelease` para gerar o bundle assinado.
+6.  **Finalize Git**: Commitar apenas `app/build.gradle.kts`, criar a tag anotada `v<versionName>`, executar `git push origin main --follow-tags` e criar o release no GitHub com `gh release create v<versionName> --generate-notes`.
+7.  **Relatório**: Informar o sucesso, a nova versão, a URL do GitHub Release e o local do arquivo `.aab`.
 
 > [!IMPORTANT]
 > O processo de release só é considerado completo após o **Push** bem-sucedido para o repositório remoto.

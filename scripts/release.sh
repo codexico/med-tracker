@@ -7,20 +7,19 @@ set -e # Aborta em caso de erro simples não tratado
 
 TYPE="${1:-patch}"
 BUILD_GRADLE="app/build.gradle.kts"
-CONTAINER_NAME="ubuntu22-android"
+GRADLE_CMD="./gradlew"
 
-# Detectar se estamos dentro do Distrobox
-if [ -f "/run/.containerenv" ] || [ "$NAME" == "$CONTAINER_NAME" ]; then
-    GRADLE_CMD="./gradlew"
-    echo "📦 Rodando dentro do container Distrobox..."
-else
-    # Se estivermos fora, tentamos usar o distrobox-enter
-    if command -v distrobox-enter >/dev/null 2>&1; then
-        GRADLE_CMD="distrobox-enter -n $CONTAINER_NAME -- ./gradlew"
-        echo "🔗 Rodando via host usando distrobox-enter..."
+# Garantir JAVA_HOME/java disponível ao rodar pelo terminal fora do Android Studio
+if [ -z "$JAVA_HOME" ] && ! command -v java >/dev/null 2>&1; then
+    STUDIO_JBR="$HOME/.local/share/JetBrains/Toolbox/apps/android-studio/jbr"
+    if [ -d "$STUDIO_JBR" ]; then
+        export JAVA_HOME="$STUDIO_JBR"
+        export PATH="$JAVA_HOME/bin:$PATH"
+        echo "☕ Usando JBR do Android Studio: $JAVA_HOME"
     else
-        GRADLE_CMD="./gradlew"
-        echo "⚠️  Aviso: distrobox-enter não encontrado. Tentando rodar localmente..."
+        echo "❌ Erro: java não encontrado e JAVA_HOME não está definido."
+        echo "   Configure JAVA_HOME (ex.: via 'mise use -g java@21' ou apontando para o JBR do Android Studio)."
+        exit 1
     fi
 fi
 
@@ -35,7 +34,8 @@ fi
 
 # 2. Check de alterações pendentes interativo
 if [ -n "$(git status --porcelain)" ]; then
-    echo "⚠️  Existem alterações pendentes no repositório."
+    echo "⚠️  Existem alterações pendentes no repositório:"
+    git status -s
     echo "O que deseja fazer?"
     echo "1) Sair do script para revisar as mudanças"
     echo "2) Commitar as mudanças agora e prosseguir"
@@ -110,5 +110,12 @@ git tag -a "v$NEW_VERSION" -m "Release version $NEW_VERSION"
 
 echo "☁️ Sincronizando com repositório remoto..."
 git push origin main --follow-tags
+
+if command -v gh >/dev/null 2>&1; then
+    echo "🏷️ Criando release no GitHub..."
+    gh release create "v$NEW_VERSION" --generate-notes
+else
+    echo "⚠️  Aviso: CLI 'gh' não encontrado. Crie o release manualmente no GitHub se desejar."
+fi
 
 echo "🎉 Release $NEW_VERSION concluído com sucesso!"
