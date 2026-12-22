@@ -100,7 +100,6 @@
     <string name="stock_banner_more"> e mais…</string>
     <string name="stock_banner_action">Repor</string>
     <string name="stock_notification_single">O medicamento %1$s está acabando.</string>
-    <string name="stock_notification_multiple">Você tem %1$d medicamentos com estoque baixo.</string>
     <string name="pending_yesterday_title">Pendentes de Ontem</string>
     <string name="pending_yesterday_desc">Não registrado ontem</string>
     <string name="take_late_action">Tomei</string>
