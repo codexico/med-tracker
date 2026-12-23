@@ -30,7 +30,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.Schedule
@@ -85,6 +84,8 @@ import com.franciscokahil.appMeusRemedinhos.data.local.EventWithMedications
 import com.franciscokahil.appMeusRemedinhos.data.local.Medication
 import com.franciscokahil.appMeusRemedinhos.data.local.MedicationUnit
 import com.franciscokahil.appMeusRemedinhos.data.local.MedicationWithDosage
+import com.franciscokahil.appMeusRemedinhos.ui.components.AppDeleteIcon
+import com.franciscokahil.appMeusRemedinhos.ui.components.AppDeleteIconButton
 import com.franciscokahil.appMeusRemedinhos.ui.components.AppFieldLabel
 import com.franciscokahil.appMeusRemedinhos.ui.components.AppFormSection
 import com.franciscokahil.appMeusRemedinhos.ui.components.AppOutlinedTextField
@@ -965,7 +966,7 @@ fun EventCard(
                                     shape = AppShapes.Button,
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Icon(Icons.Default.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    AppDeleteIcon(size = 18.dp)
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(stringResource(R.string.remove), fontSize = 13.sp)
                                 }
@@ -1031,16 +1032,10 @@ fun EventCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!isNewEvent) {
-                        IconButton(
+                        AppDeleteIconButton(
                             onClick = { showDeleteConfirm = true },
-                            modifier = Modifier.minimumInteractiveComponentSize(),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.DeleteForever,
-                                contentDescription = stringResource(R.string.cd_delete_event, event.event.title),
-                                tint = MaterialTheme.colorScheme.error,
-                            )
-                        }
+                            contentDescription = stringResource(R.string.cd_delete_event, event.event.title),
+                        )
                     } else {
                         Spacer(modifier = Modifier.width(48.dp)) // Maintain alignment
                     }

@@ -1,6 +1,7 @@
 package com.franciscokahil.appMeusRemedinhos.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -29,13 +31,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 object AppShapes {
@@ -231,4 +243,100 @@ fun AppOutlinedTextField(
             }
         },
     )
+}
+
+@Composable
+fun AppDeleteIcon(
+    modifier: Modifier = Modifier,
+    size: Dp = 21.dp,
+    strokeColor: Color = MaterialTheme.colorScheme.error,
+    fillColor: Color = MaterialTheme.colorScheme.error.copy(alpha = 0.16f),
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val sx = this.size.width / 24f
+        val sy = this.size.height / 24f
+        val sw = 1.65f * sx
+
+        val bodyPath = Path().apply {
+            moveTo(6.3f * sx, 6.5f * sy)
+            lineTo(7.25f * sx, 18.6f * sy)
+            cubicTo(7.35f * sx, 19.95f * sy, 8.45f * sx, 21f * sy, 9.8f * sx, 21f * sy)
+            lineTo(14.2f * sx, 21f * sy)
+            cubicTo(15.55f * sx, 21f * sy, 16.65f * sx, 19.95f * sy, 16.75f * sx, 18.6f * sy)
+            lineTo(17.7f * sx, 6.5f * sy)
+            close()
+        }
+        drawPath(path = bodyPath, color = fillColor)
+        drawPath(
+            path = bodyPath,
+            color = strokeColor,
+            style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
+
+        val handlePath = Path().apply {
+            moveTo(9.2f * sx, 6.3f * sy)
+            lineTo(9.2f * sx, 4.5f * sy)
+            cubicTo(9.2f * sx, 3.65f * sy, 9.85f * sx, 3f * sy, 10.7f * sx, 3f * sy)
+            lineTo(13.3f * sx, 3f * sy)
+            cubicTo(14.15f * sx, 3f * sy, 14.8f * sx, 3.65f * sy, 14.8f * sx, 4.5f * sy)
+            lineTo(14.8f * sx, 6.3f * sy)
+        }
+        drawPath(
+            path = handlePath,
+            color = strokeColor,
+            style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
+
+        drawLine(
+            color = strokeColor,
+            start = Offset(4.2f * sx, 6.5f * sy),
+            end = Offset(19.8f * sx, 6.5f * sy),
+            strokeWidth = sw,
+            cap = StrokeCap.Round,
+        )
+
+        val ribStroke = 1.45f * sx
+        val ribColor = strokeColor.copy(alpha = 0.75f)
+        drawLine(
+            color = ribColor,
+            start = Offset(10.1f * sx, 10.2f * sy),
+            end = Offset(10.4f * sx, 17.2f * sy),
+            strokeWidth = ribStroke,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = ribColor,
+            start = Offset(13.9f * sx, 10.2f * sy),
+            end = Offset(13.6f * sx, 17.2f * sy),
+            strokeWidth = ribStroke,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
+fun AppDeleteIconButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    val containerColor = MaterialTheme.colorScheme.error
+        .copy(alpha = 0.12f)
+        .compositeOver(MaterialTheme.colorScheme.surface)
+
+    Surface(
+        onClick = onClick,
+        shape = AppShapes.Button,
+        color = containerColor,
+        modifier = modifier
+            .size(40.dp)
+            .semantics {
+                this.contentDescription = contentDescription
+                this.role = Role.Button
+            },
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            AppDeleteIcon(size = 21.dp)
+        }
+    }
 }

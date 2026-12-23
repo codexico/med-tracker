@@ -14,7 +14,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material3.*
@@ -37,6 +36,7 @@ import com.franciscokahil.appMeusRemedinhos.data.local.Medication
 import com.franciscokahil.appMeusRemedinhos.data.local.MedicationUnit
 import com.franciscokahil.appMeusRemedinhos.data.repository.EventRepositoryImpl
 import com.franciscokahil.appMeusRemedinhos.data.repository.MedicationRepositoryImpl
+import com.franciscokahil.appMeusRemedinhos.ui.components.AppDeleteIconButton
 import com.franciscokahil.appMeusRemedinhos.ui.components.AppFieldLabel
 import com.franciscokahil.appMeusRemedinhos.ui.components.AppFormSection
 import com.franciscokahil.appMeusRemedinhos.ui.components.AppOutlinedTextField
@@ -378,13 +378,10 @@ fun MedicationStockCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(onClick = { onDeleteRequest(medication) }) {
-                            Icon(
-                                imageVector = Icons.Default.DeleteForever,
-                                contentDescription = stringResource(R.string.cd_delete_medication),
-                                tint = MaterialTheme.colorScheme.error,
-                            )
-                        }
+                        AppDeleteIconButton(
+                            onClick = { onDeleteRequest(medication) },
+                            contentDescription = stringResource(R.string.cd_delete_medication),
+                        )
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(
