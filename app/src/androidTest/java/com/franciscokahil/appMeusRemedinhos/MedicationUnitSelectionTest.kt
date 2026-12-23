@@ -65,6 +65,11 @@ class MedicationUnitSelectionTest {
         val otherText = targetContext.getString(R.string.preset_other)
 
         composeTestRule.onNodeWithTag("add_event_fab").performClick()
+        composeTestRule.waitUntil(5000) {
+            composeTestRule.onAllNodesWithTag("fab_menu_presets", useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
         composeTestRule.onNode(
             hasText(otherText, substring = true) and hasAnyAncestor(hasTestTag("fab_menu_presets")),
             useUnmergedTree = true,
@@ -94,7 +99,7 @@ class MedicationUnitSelectionTest {
         composeTestRule.onNodeWithTag("clear_unit_button").assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("add_medication_button").performScrollTo().performClick()
-        composeTestRule.onNodeWithTag("save_event_button").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("save_event_button").performClick()
         composeTestRule.waitUntil(5000) {
             composeTestRule.onAllNodesWithTag("save_event_button").fetchSemanticsNodes().isEmpty()
         }
@@ -148,5 +153,21 @@ class MedicationUnitSelectionTest {
             "Expected single-line unit field height (${unitBounds.height}) to match quantity height (${qtyBounds.height})",
             abs(qtyBounds.height - unitBounds.height) <= 2f,
         )
+    }
+
+    @Test
+    fun testManageStockButtonVisibleOnlyWhenMedicationsPresent() {
+        addAndExpandEvent("Estoque Condicional")
+
+        // Hidden when event has no medications and input is blank
+        composeTestRule.onNodeWithTag("manage_stock_button").assertDoesNotExist()
+
+        // Shown while typing a medication name
+        composeTestRule.onNodeWithTag("medication_input").performTextInput("Vitamina D")
+        composeTestRule.onNodeWithTag("manage_stock_button").assertIsDisplayed()
+
+        // Remains shown after adding the medication (even with blank input)
+        composeTestRule.onNodeWithTag("add_medication_button").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("manage_stock_button").assertIsDisplayed()
     }
 }
