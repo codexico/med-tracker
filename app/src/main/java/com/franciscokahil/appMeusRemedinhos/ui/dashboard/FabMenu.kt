@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -186,15 +187,15 @@ fun PresetFabItem(
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.primaryContainer, // High contrast container
-        shape = CircleShape,
-        tonalElevation = 6.dp,
-        shadowElevation = 4.dp
+        shape = RoundedCornerShape(16.dp),
+        tonalElevation = 4.dp,
+        shadowElevation = 3.dp,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 12.dp)
+                .fillMaxWidth(),
         ) {
             Text(text = preset.icon, fontSize = 20.sp)
 
@@ -204,7 +205,7 @@ fun PresetFabItem(
                 text = preset.label,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
-                fontWeight = FontWeight.ExtraBold
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }

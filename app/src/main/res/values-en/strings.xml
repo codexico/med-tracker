@@ -101,9 +101,15 @@
     <string name="low_stock_label">LOW STOCK</string>
     <string name="stock_remaining_label">%1$s units remaining</string>
     <string name="stock_remaining_with_unit_label">%1$s %2$s remaining</string>
-    <string name="stock_duration_days">, enough for %1$d days</string>
+    <plurals name="stock_duration_days">
+        <item quantity="one">" • %1$d day"</item>
+        <item quantity="other">" • %1$d days"</item>
+    </plurals>
     <string name="current_stock_label">Current Stock</string>
-    <string name="low_stock_threshold_label">Notify me when it reaches</string>
+    <string name="low_stock_threshold_label">Alert at</string>
+    <string name="stock_qty_placeholder">e.g., 30</string>
+    <string name="stock_alert_placeholder">e.g., 7</string>
+    <string name="cd_delete_medication">Delete medication</string>
     <string name="stock_banner_title">Low Stock</string>
     <string name="stock_banner_more"> and more…</string>
     <string name="stock_banner_action">Refill</string>

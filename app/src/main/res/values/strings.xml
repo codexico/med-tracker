@@ -101,9 +101,15 @@
     <string name="low_stock_label">ESTOQUE BAIXO</string>
     <string name="stock_remaining_label">%1$s unidades restantes</string>
     <string name="stock_remaining_with_unit_label">%1$s %2$s restantes</string>
-    <string name="stock_duration_days">, suficiente para %1$d dias</string>
+    <plurals name="stock_duration_days">
+        <item quantity="one">" • %1$d dia"</item>
+        <item quantity="other">" • %1$d dias"</item>
+    </plurals>
     <string name="current_stock_label">Estoque Atual</string>
-    <string name="low_stock_threshold_label">Me avise quando chegar em</string>
+    <string name="low_stock_threshold_label">Avisar com</string>
+    <string name="stock_qty_placeholder">Ex: 30</string>
+    <string name="stock_alert_placeholder">Ex: 7</string>
+    <string name="cd_delete_medication">Excluir medicamento</string>
     <string name="stock_banner_title">Estoque Baixo</string>
     <string name="stock_banner_more"> e mais…</string>
     <string name="stock_banner_action">Repor</string>

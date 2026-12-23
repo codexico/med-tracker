@@ -16,6 +16,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,9 +29,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -43,8 +47,8 @@ import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -68,6 +72,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -88,7 +94,10 @@ import com.franciscokahil.appMeusRemedinhos.data.local.Medication
 import com.franciscokahil.appMeusRemedinhos.data.local.MedicationWithDosage
 import com.franciscokahil.appMeusRemedinhos.data.repository.EventRepositoryImpl
 import com.franciscokahil.appMeusRemedinhos.data.repository.MedicationRepositoryImpl
+import com.franciscokahil.appMeusRemedinhos.ui.components.AppShapes
 import com.franciscokahil.appMeusRemedinhos.ui.components.CombinedPreviews
+import com.franciscokahil.appMeusRemedinhos.ui.components.appCardLowStockContainerColor
+import com.franciscokahil.appMeusRemedinhos.ui.components.appCardTakenContainerColor
 import com.franciscokahil.appMeusRemedinhos.ui.help.HelpTopic
 import com.franciscokahil.appMeusRemedinhos.ui.theme.MeusRemedinhosTheme
 import kotlinx.coroutines.delay
@@ -240,12 +249,17 @@ fun DashboardScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { 
-                    Icon(
+                title = {
+                    Image(
                         painter = painterResource(id = R.drawable.med_logo_header_dynamic),
                         contentDescription = stringResource(R.string.app_name),
-                        modifier = Modifier.fillMaxWidth().height(40.dp).padding(end = 16.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        contentScale = ContentScale.Fit,
+                        alignment = Alignment.CenterStart,
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(30.dp)
+                            .padding(end = 8.dp),
                     )
                 },
                 actions = {
@@ -310,9 +324,9 @@ fun DashboardScreen(
                 if (lowStockMeds.isNotEmpty() && expandedEventId == null) {
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = MaterialTheme.shapes.medium,
-                        tonalElevation = 2.dp
+                        color = appCardLowStockContainerColor(),
+                        shape = AppShapes.Card,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
                     ) {
                         Row(
                             modifier = Modifier.padding(12.dp),
@@ -340,7 +354,8 @@ fun DashboardScreen(
                                 )
                             }
                             TextButton(
-                                onClick = { onNavigateToInventory(null) }
+                                onClick = { onNavigateToInventory(null) },
+                                shape = AppShapes.Button,
                             ) {
                                 Text(stringResource(R.string.stock_banner_action), color = MaterialTheme.colorScheme.error)
                             }
@@ -534,24 +549,26 @@ fun PendingEventCard(
     onTakenLate: () -> Unit,
     onSkip: () -> Unit
 ) {
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
-        )
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        shape = AppShapes.Card,
+        colors = CardDefaults.cardColors(
+            containerColor = appCardTakenContainerColor(),
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier.padding(12.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                modifier = Modifier.size(32.dp).background(
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-                    shape = MaterialTheme.shapes.small
+                modifier = Modifier.size(36.dp).background(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    shape = AppShapes.EditableChip,
                 ),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = event.event.icon, fontSize = 16.sp)
+                Text(text = event.event.icon, fontSize = 18.sp)
             }
             
             Spacer(modifier = Modifier.width(12.dp))
@@ -565,15 +582,21 @@ fun PendingEventCard(
                 Text(
                     text = stringResource(R.string.pending_yesterday_desc),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             
-            Row {
-                TextButton(onClick = onSkip) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(
+                    onClick = onSkip,
+                    shape = AppShapes.Button,
+                ) {
                     Text(stringResource(R.string.skip_action), color = MaterialTheme.colorScheme.error)
                 }
-                Button(onClick = onTakenLate, shape = MaterialTheme.shapes.small) {
+                Button(
+                    onClick = onTakenLate,
+                    shape = AppShapes.Button,
+                ) {
                     Text(stringResource(R.string.take_late_action), fontSize = 12.sp)
                 }
             }
@@ -597,12 +620,22 @@ fun OnboardingEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = Icons.Default.AddAlarm,
-            contentDescription = null,
-            modifier = Modifier.size(80.dp),
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-        )
+        Box(
+            modifier = Modifier
+                .size(88.dp)
+                .background(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    shape = CircleShape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Default.AddAlarm,
+                contentDescription = null,
+                modifier = Modifier.size(44.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = stringResource(R.string.onboarding_empty_title),
@@ -620,8 +653,10 @@ fun OnboardingEmptyState(
         Spacer(modifier = Modifier.height(32.dp))
         Button(
             onClick = onAddClick,
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.testTag("onboarding_add_button")
+            shape = AppShapes.Button,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag("onboarding_add_button")
         ) {
             Icon(Icons.Default.Add, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
@@ -631,13 +666,15 @@ fun OnboardingEmptyState(
         Text(
             text = stringResource(R.string.onboarding_empty_hint),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.outline
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(20.dp))
         OutlinedButton(
             onClick = onHelpClick,
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.testTag("onboarding_help_button"),
+            shape = AppShapes.Button,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag("onboarding_help_button"),
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.HelpOutline,

@@ -3,26 +3,32 @@ package com.franciscokahil.appMeusRemedinhos.ui.inventory
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Inventory
+import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.franciscokahil.appMeusRemedinhos.R
@@ -30,9 +36,15 @@ import com.franciscokahil.appMeusRemedinhos.data.local.AppDatabase
 import com.franciscokahil.appMeusRemedinhos.data.local.Medication
 import com.franciscokahil.appMeusRemedinhos.data.local.MedicationUnit
 import com.franciscokahil.appMeusRemedinhos.data.repository.EventRepositoryImpl
+import com.franciscokahil.appMeusRemedinhos.data.repository.MedicationRepositoryImpl
+import com.franciscokahil.appMeusRemedinhos.ui.components.AppFieldLabel
+import com.franciscokahil.appMeusRemedinhos.ui.components.AppFormSection
+import com.franciscokahil.appMeusRemedinhos.ui.components.AppOutlinedTextField
+import com.franciscokahil.appMeusRemedinhos.ui.components.AppShapes
 import com.franciscokahil.appMeusRemedinhos.ui.components.CombinedPreviews
 import com.franciscokahil.appMeusRemedinhos.ui.components.MedicationUnitIcon
-import com.franciscokahil.appMeusRemedinhos.data.repository.MedicationRepositoryImpl
+import com.franciscokahil.appMeusRemedinhos.ui.components.appCardHeaderContainerColor
+import com.franciscokahil.appMeusRemedinhos.ui.components.appCardLowStockContainerColor
 import com.franciscokahil.appMeusRemedinhos.ui.theme.MeusRemedinhosTheme
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -119,6 +131,9 @@ fun InventoryScreen(
                         )
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -127,13 +142,36 @@ fun InventoryScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(paddingValues)
+                    .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = stringResource(R.string.no_meds_registered),
-                    color = MaterialTheme.colorScheme.outline
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(72.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                                shape = CircleShape,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Inventory,
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.no_meds_registered),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         } else {
             LazyColumn(
@@ -187,51 +225,72 @@ fun MedicationStockCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize()
-            .padding(horizontal = if (isExpanded) 0.dp else 16.dp)
+            .padding(horizontal = 16.dp)
             .testTag("medication_stock_card_${medication.id}"),
-        shape = if (isExpanded) RectangleShape else RoundedCornerShape(16.dp),
+        shape = AppShapes.Card,
         colors = CardDefaults.cardColors(
             containerColor = if (isExpanded) MaterialTheme.colorScheme.surface
-                             else if (isLowStock) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f) 
+                             else if (isLowStock) appCardLowStockContainerColor()
                              else MaterialTheme.colorScheme.surface,
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isExpanded) 0.dp else 2.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (isLowStock && !isExpanded) 0.dp else 2.dp,
+        ),
         border = BorderStroke(
             width = 1.dp,
-            color = if (isLowStock && !isExpanded) MaterialTheme.colorScheme.error.copy(alpha = 0.5f) 
-                    else MaterialTheme.colorScheme.outlineVariant
-        )
+            color = if (isLowStock && !isExpanded) MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+                    else MaterialTheme.colorScheme.outlineVariant,
+        ),
     ) {
+        val resolvedUnit = MedicationUnit.fromStoredValue(medication.dosageUnit)
+
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 20.dp)
-                    .fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                    .fillMaxWidth()
+                    .background(if (isExpanded) appCardHeaderContainerColor() else Color.Transparent)
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    val resolvedUnit = MedicationUnit.fromStoredValue(medication.dosageUnit)
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(
+                            color = if (isLowStock && !isExpanded) {
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
                     if (resolvedUnit != null) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            MedicationUnitIcon(unit = resolvedUnit, size = 18.dp)
-                            Text(
-                                text = medication.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
+                        MedicationUnitIcon(unit = resolvedUnit, size = 22.dp)
                     } else {
-                        Text(
-                            text = medication.nameWithEmoji,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                        Icon(
+                            imageVector = Icons.Default.Medication,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = if (isLowStock && !isExpanded) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
                         )
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (resolvedUnit != null) medication.name else medication.nameWithEmoji,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+
                     val stockValue = formatFloat(medication.currentStock)
                     val stockUnitLabel = resolvedUnit?.let { stringResource(it.labelRes) } ?: medication.dosageUnit
                     val stockTextDisplay = if (stockUnitLabel.isNotEmpty()) {
@@ -239,13 +298,16 @@ fun MedicationStockCard(
                     } else {
                         stringResource(R.string.stock_remaining_label, stockValue)
                     }
-                    
-                    val daysText = uiModel.daysRemaining?.let { stringResource(R.string.stock_duration_days, it) } ?: ""
-                    
+
+                    val daysText = uiModel.daysRemaining?.let {
+                        pluralStringResource(R.plurals.stock_duration_days, it, it)
+                    } ?: ""
+
                     Text(
                         text = "$stockTextDisplay$daysText",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = if (isLowStock) FontWeight.Medium else FontWeight.Normal,
+                        color = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
@@ -255,81 +317,80 @@ fun MedicationStockCard(
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier
                             .padding(start = 8.dp)
-                            .testTag("low_stock_emoji")
+                            .testTag("low_stock_emoji"),
                     )
                 }
             }
 
             AnimatedVisibility(visible = isExpanded) {
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    
-                    Column {
-                        Text(
-                            text = stringResource(R.string.med_name_label),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.padding(bottom = 2.dp)
-                        )
-                        OutlinedTextField(
-                            value = nameText,
-                            onValueChange = { nameText = it },
-                            placeholder = { Text(stringResource(R.string.med_name_placeholder)) },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
 
-                    Column {
-                        Text(
-                            text = stringResource(R.string.current_stock_label),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.padding(bottom = 2.dp)
-                        )
-                        OutlinedTextField(
-                            value = stockText,
-                            onValueChange = { stockText = it },
-                            placeholder = { Text(stringResource(R.string.current_stock_label)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
+                    AppFormSection(modifier = Modifier.padding(14.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            AppFieldLabel(text = stringResource(R.string.med_name_label))
+                            AppOutlinedTextField(
+                                value = nameText,
+                                onValueChange = { nameText = it },
+                                placeholder = { Text(stringResource(R.string.med_name_placeholder)) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
 
-                    Column {
-                        Text(
-                            text = stringResource(R.string.low_stock_threshold_label),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.padding(bottom = 2.dp)
-                        )
-                        OutlinedTextField(
-                            value = thresholdText,
-                            onValueChange = { thresholdText = it },
-                            placeholder = { Text(stringResource(R.string.low_stock_threshold_label)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                AppFieldLabel(text = stringResource(R.string.current_stock_label))
+                                AppOutlinedTextField(
+                                    value = stockText,
+                                    onValueChange = { stockText = it },
+                                    placeholder = { Text(stringResource(R.string.stock_qty_placeholder)) },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                AppFieldLabel(text = stringResource(R.string.low_stock_threshold_label))
+                                AppOutlinedTextField(
+                                    value = thresholdText,
+                                    onValueChange = { thresholdText = it },
+                                    placeholder = { Text(stringResource(R.string.stock_alert_placeholder)) },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        }
                     }
 
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 16.dp),
+                            .padding(start = 12.dp, end = 12.dp, bottom = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         IconButton(onClick = { onDeleteRequest(medication) }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
+                            Icon(
+                                imageVector = Icons.Default.DeleteForever,
+                                contentDescription = stringResource(R.string.cd_delete_medication),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
                         }
-                        
+
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = onExpandClick) {
+                            TextButton(
+                                onClick = onExpandClick,
+                                shape = AppShapes.Button,
+                            ) {
                                 Text(stringResource(R.string.cancel))
                             }
                             Button(
@@ -342,10 +403,11 @@ fun MedicationStockCard(
                                     val updated = medication.copy(
                                         name = nameText,
                                         currentStock = stockText.toFloatOrNull() ?: 0f,
-                                        lowStockThreshold = threshold
+                                        lowStockThreshold = threshold,
                                     )
                                     onSave(updated)
-                                }
+                                },
+                                shape = AppShapes.Button,
                             ) {
                                 Text(stringResource(R.string.save))
                             }
@@ -425,13 +487,71 @@ fun MedicationStockCardExpandedPreview() {
         dailyDosage = 2f
     )
     MeusRemedinhosTheme {
-        Box(modifier = Modifier.fillMaxWidth()) {
+        Box(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
             MedicationStockCard(
                 uiModel = uiModel,
                 isExpanded = true,
                 onExpandClick = {},
                 onSave = { }
             ) { }
+        }
+    }
+}
+
+@Preview(name = "Dark Low Stock", showBackground = true)
+@Composable
+fun MedicationStockCardLowStockDarkPreview() {
+    val sampleMedication = Medication(
+        id = "2",
+        name = stringResource(R.string.sample_med_paracetamol),
+        currentStock = 2f,
+        lowStockThreshold = 5f,
+        dosageUnit = MedicationUnit.PILL.storageId,
+    )
+    val uiModel = MedicationStockUIModel(
+        medication = sampleMedication,
+        daysRemaining = 1,
+        dailyDosage = 2f,
+    )
+    MeusRemedinhosTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Box(modifier = Modifier.padding(vertical = 16.dp)) {
+                MedicationStockCard(
+                    uiModel = uiModel,
+                    isExpanded = false,
+                    onExpandClick = {},
+                    onSave = { },
+                ) { }
+            }
+        }
+    }
+}
+
+@Preview(name = "Dark Expanded", showBackground = true)
+@Composable
+fun MedicationStockCardExpandedDarkPreview() {
+    val sampleMedication = Medication(
+        id = "1",
+        name = stringResource(R.string.sample_med_paracetamol),
+        currentStock = 10f,
+        lowStockThreshold = 5f,
+        dosageUnit = MedicationUnit.CAPSULE.storageId,
+    )
+    val uiModel = MedicationStockUIModel(
+        medication = sampleMedication,
+        daysRemaining = 5,
+        dailyDosage = 2f,
+    )
+    MeusRemedinhosTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Box(modifier = Modifier.padding(vertical = 16.dp)) {
+                MedicationStockCard(
+                    uiModel = uiModel,
+                    isExpanded = true,
+                    onExpandClick = {},
+                    onSave = { },
+                ) { }
+            }
         }
     }
 }
